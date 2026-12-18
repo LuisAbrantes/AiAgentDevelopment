@@ -12,6 +12,7 @@
  */
 
 import { loadSnapshot, restoredAt, saveSnapshot } from "./snapshots";
+import { SITE_URL } from "./site-url";
 
 export type Result<T> =
   | { ok: true; data: T; source: string; fetchedAt: string }
@@ -19,7 +20,7 @@ export type Result<T> =
 
 const TIMEOUT_MS = 8000;
 // Algumas fontes públicas (Banco Central) recusam requisições sem identificação do cliente
-const UA = "Mozilla/5.0 (compatible; Monixing/1.0; +https://monixing.vercel.app)";
+const UA = `Mozilla/5.0 (compatible; Monixing/1.0; +${SITE_URL})`;
 
 async function fetchOnce(url: string, revalidateSeconds: number, headers?: Record<string, string>) {
   const res = await fetch(url, {
