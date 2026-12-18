@@ -10,7 +10,7 @@
  * o imposto incide sobre (valor recebido − custo do lote) pela tabela regressiva do prazo desde a compra.
  * A apuração oficial do agente de custódia pode diferir. Taxa de custódia da B3 não incluída.
  */
-import { addMonthsYmd, businessDaysBetween, calendarDaysBetween, nextBusinessDay } from "./calendar";
+import { addMonthsYmd, businessDaysBetween, calendarDaysBetween, nextBusinessDay, parseYmd } from "./calendar";
 import { irRate, netYield } from "./finance";
 
 export type CouponKind = "NTN-F" | "NTN-B" | "RENDA" | "EDUCA";
@@ -24,6 +24,8 @@ export function kindOf(name: string): CouponKind | null {
   return null;
 }
 
+const isYmd = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(parseYmd(s).getTime());
+
 /**
  * Datas contratuais dos fluxos posteriores a `start`, em ordem. Renda+ e Educa+: o vencimento é a última
  * parcela (15/12); as parcelas começam em 15/01 do ano em que a série de 240 ou 60 meses fecha no vencimento.
@@ -31,6 +33,8 @@ export function kindOf(name: string): CouponKind | null {
  */
 export function scheduleOf(kind: CouponKind, maturity: string, start: string): string[] {
   const out: string[] = [];
+  // Data vazia ou fora do formato aaaa-mm-dd: sem isso a contagem para trás dos cupons nunca chegava a `start`
+  if (!isYmd(maturity) || !isYmd(start)) return out;
   if (kind === "RENDA" || kind === "EDUCA") {
     const y = Number(maturity.slice(0, 4)) - MONTHLY_PAYMENTS[kind] / 12 + 1;
     const first = `${y}-01-15`;
