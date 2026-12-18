@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { isB3Ticker } from "./b3-ticker";
 import { loadSnapshot, saveSnapshot } from "./snapshots";
 import type { FiiData, StockData } from "./fundamentals-score";
 
@@ -67,7 +68,7 @@ async function loadStocks(): Promise<Record<string, StockData>> {
   const out: Record<string, StockData> = {};
   for (const r of rows) {
     const t = (r[c.papel] ?? "").toUpperCase();
-    if (!/^[A-Z]{4}\d{1,2}$/.test(t)) continue;
+    if (!isB3Ticker(t)) continue;
     out[t] = {
       ticker: t, price: at(r, c.cot), pl: at(r, c.pl), pvp: at(r, c.pvp), psr: at(r, c.psr), dy: at(r, c.dy), evEbit: at(r, c.evEbit), evEbitda: at(r, c.evEbitda),
       mEbit: at(r, c.mEbit), mLiq: at(r, c.mLiq), liqCorr: at(r, c.liqCorr), roic: at(r, c.roic), roe: at(r, c.roe), liq2m: at(r, c.liq2m),

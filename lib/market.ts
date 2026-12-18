@@ -11,6 +11,7 @@
  * Toda função devolve `ok: false` com o motivo quando o dado não está disponível.
  */
 
+import { isB3Ticker } from "./b3-ticker";
 import { loadSnapshot, restoredAt, saveSnapshot } from "./snapshots";
 import { SITE_URL } from "./site-url";
 
@@ -83,8 +84,8 @@ export type LiveQuote = {
   w52Low: number | null;
 };
 
-/** Ticker da B3 → símbolo do Yahoo (PETR4 → PETR4.SA); índices, moedas e futuros passam direto. */
-export const yahooSymbol = (t: string) => (/^[A-Z]{4}\d{1,2}$/.test(t) ? `${t}.SA` : t);
+/** Ticker da B3 → símbolo do Yahoo (PETR4 → PETR4.SA, B3SA3 → B3SA3.SA); índices, moedas e futuros passam direto. */
+export const yahooSymbol = (t: string) => (isB3Ticker(t) ? `${t}.SA` : t);
 
 /** Várias cotações em uma chamada (até 20 por lote), com 30 s de cache. */
 export async function getLiveQuotes(symbols: string[], revalidateSeconds = 30): Promise<Record<string, LiveQuote>> {

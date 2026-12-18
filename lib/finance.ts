@@ -142,7 +142,7 @@ export function compoundInterest(input: CompoundInput): CompoundResult {
     const profit = fv - c.amount;
     const rate = tax === "isento" ? 0 : tax === "regressivo" ? irRate(Math.round((held * 365) / 12)) : tax;
     grossValue += fv;
-    taxTotal += profit * rate;
+    taxTotal += Math.max(0, profit) * rate; // prejuízo não gera IR (mesma regra de netYield)
   }
 
   const invested = initial + monthly * months;

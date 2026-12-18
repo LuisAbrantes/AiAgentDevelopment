@@ -14,15 +14,19 @@
 | % do CDI | (1 + d·%)^du − 1, d = (1+CDI)^(1/252) − 1 | `cdiGross`, `cdiPctAnnual` |
 | Inverso | ((1 + bruto)^(1/du) − 1)/d | `cdiPctForGross`, `cdiPctFor` |
 | Líquido | bruto − IOF(bruto) − IR(bruto − IOF) | `netYield` |
+| IR nos juros compostos | Σ alíquota × max(0, lucro do aporte): prejuízo não gera IR | `compoundInterest` |
 | Equivalência CDB×LCI | %CDB = cdiPctForGross(líquido_LCI/((1−IR)(1−IOF))) | `cdiEquivalence` |
 | Price | PV·i/(1 − (1+i)^−n) | `amortize`, `pricePmt` |
 | Graham | √(22,5·LPA·VPA), LPA e VPA > 0 | `graham` |
 | Bazin | D/yield | `bazin` |
 | Gordon | D0(1+g)/(k − g), k > g | `gordon` |
 | DCF | Σ FCF_t/(1+r)^t + FCF_n(1+g)/(r−g)/(1+r)^n − dívida líquida | `dcf2` |
-| Inflação implícita | (1+pré)/(1+real) − 1 | `breakeven` |
+| Inflação implícita | (1+pré)/(1+real) − 1 | `breakevenInflation`, `breakeven` |
 
 ## Antes × depois
 - Equivalência: `LCI/(1−IR)` → solução exata pelos líquidos (109,1% → 107,83%).
 - Oferta em % do CDI: `CDI × %` → capitalização diária (15,015% → 15,11%).
 - Raio-X: CDI constante → CDI realizado mês a mês.
+- Juros compostos com taxa negativa: IR negativo, com líquido maior que o bruto → prejuízo não gera IR (18/12/2026).
+- Conversão de taxas e inflação implícita: fórmulas repetidas em `lib/tools.ts` → uma fonte só (`toMonthly`, `toAnnual` e
+  `breakeven` apontam para `annualToMonthly`, `monthlyToAnnual` e `breakevenInflation`).

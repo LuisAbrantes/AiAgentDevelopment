@@ -3,7 +3,7 @@
  * Conteúdo educacional: resultados dependem das premissas informadas e não são recomendação de investimento.
  */
 
-import { cdiEquivalence, cdiPctAnnual, iofRate, irRate, netYield } from "./finance";
+import { annualToMonthly, cdiEquivalence, cdiPctAnnual, iofRate, irRate, monthlyToAnnual, netYield } from "./finance";
 import { ir5Rate } from "./ir-isentos";
 
 // ───────────────────────── Tributação de renda fixa ─────────────────────────
@@ -46,8 +46,9 @@ export const breakevenInflation = (pre: number, realIpca: number) => (1 + pre) /
 
 // ───────────────────────── Matemática financeira ─────────────────────────
 
-export const toMonthly = (annual: number) => Math.pow(1 + annual, 1 / 12) - 1;
-export const toAnnual = (monthly: number) => Math.pow(1 + monthly, 12) - 1;
+// Conversão de taxas: fonte única em lib/finance.ts (eram fórmulas repetidas aqui)
+export const toMonthly = annualToMonthly;
+export const toAnnual = monthlyToAnnual;
 
 /** Meses para sair de `pv` e chegar em `fv` aportando `pmt` por mês a uma taxa mensal `i`. Infinity se não chega. */
 export function monthsToGoal(pv: number, pmt: number, fv: number, i: number) {
@@ -432,5 +433,5 @@ export function monteCarlo(p: { initial: number; monthly: number; years: number;
 
 /** Taxa a termo entre dois vértices: ((1+r2)^t2 ÷ (1+r1)^t1)^(1/(t2−t1)) − 1. */
 export const forwardRate = (r1: number, t1: number, r2: number, t2: number) => Math.pow(Math.pow(1 + r2, t2) / Math.pow(1 + r1, t1), 1 / (t2 - t1)) - 1;
-/** Inflação implícita (breakeven) entre um prefixado e um IPCA+ de prazo parecido. */
-export const breakeven = (pre: number, real: number) => (1 + pre) / (1 + real) - 1;
+/** Inflação implícita (breakeven) entre um prefixado e um IPCA+ de prazo parecido: mesma conta de breakevenInflation. */
+export const breakeven = breakevenInflation;

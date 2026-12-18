@@ -29,3 +29,13 @@ Não cobertos ainda: datas reais com calendário de feriados no à vista × parc
 - `coupon.test.ts`: cupons semestrais NTN-F 4,88088% e NTN-B 2,95630%; datas a partir do vencimento; Renda+ 240 e Educa+ 60 parcelas terminando no vencimento (Educa+ 2027 da vitrine: 15/01/2027 a 15/12/2031); soma dos custos dos lotes = valor aplicado; IR do 1º cupom.
 - `montecarlo.test.ts`: Cholesky reconstrói a correlação e rejeita matriz inválida; sem volatilidade reproduz a conta determinística rebalanceada; 10.000 trajetórias com erro padrão < 0,6 p.p. e metade das trajetórias a menos de 2 p.p.
 - `profile.test.ts`: 5.000 respostas aleatórias — pontuações em 0..100, classes e subclasses somam 100%, sem pesos negativos, sem cripto/exterior quando recusados, teto de renda variável respeitado. **Achou e corrigiu** um arredondamento que mostrava 25,1% de renda variável num teto de 25%.
+
+## Ciclo de 18/12/2026 (19 testes novos)
+
+Resultado em 18/12/2026: **59 testes, 59 aprovados, 0 reprovados**.
+
+- `fixed-income-compare.test.ts`: as duas `compareFixedIncome` (`lib/finance.ts` e `lib/tools.ts`) dão o mesmo rendimento líquido em reais e o mesmo vencedor; a taxa anualizada bate em valores e prazos usuais e a divergência conhecida em valores pequenos de prazo curto fica registrada; juros compostos com prejuízo não geram IR negativo; as conversões de taxa têm uma fonte só.
+- `coupon-dates.test.ts`: data vazia ou inválida devolve agenda de cupons vazia em vez de travar; datas válidas seguem iguais.
+- `b3-ticker.test.ts`: código da B3 com dígito na raiz (B3SA3, BDRs, ETFs); formatos recusados; sufixo de balcão; símbolo do Yahoo.
+- `safe-redirect.test.ts`: destino depois do login sempre dentro do site (barra invertida, TAB, quebra de linha e `//`).
+- `migrations.test.ts`: tabelas esperadas existem, toda tabela pública tem RLS, e `/api/health` e `scripts/migrate.mjs` conferem todas. Não é teste financeiro; fica aqui por ser o único registro dos testes.
