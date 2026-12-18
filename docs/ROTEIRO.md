@@ -17,9 +17,10 @@ continua em `docs/PENDENCIAS.md`.
 Hoje hospedagem, banco, login e chaves estão em contas pessoais de quem criou o projeto. O passo a passo, com
 verificação e forma de voltar atrás, está em `docs/MIGRACAO_CONTAS.md` (branch `LuisAbrantes/contas-empresa`).
 
-- [ ] Criar o e-mail da empresa e ligar a verificação em duas etapas
-- [ ] Abrir com esse e-mail: organização no GitHub (o nome `monixing` estava livre em 18/12/2026), time na Vercel,
-      organização no Supabase, Groq e brapi
+- [x] Criar o e-mail da empresa (feito em 18/12/2026)
+- [ ] Ligar a verificação em duas etapas nesse e-mail
+- [x] Abrir com esse e-mail: organização `monixing` no GitHub, conta na Vercel, organização no Supabase, Groq e
+      brapi (feito em 18/12/2026; todas vazias, com o dono atual do repositório convidado para a organização)
 - [ ] Enviar ao dono atual a lista do que só ele consegue fazer (seção 3 do documento de migração)
 - [ ] Transferir Supabase, depois Vercel, depois GitHub, com a `main` congelada durante a troca do banco
 - [ ] Emitir chaves novas, recriar o login com Google e desligar o que ficou nas contas antigas
@@ -79,7 +80,8 @@ Cada frente tem a própria branch, para poder ser revisada e mesclada sozinha.
 
 O único arquivo em comum é `lib/market.ts` (contas da empresa e melhorias), em linhas diferentes: a mescla das
 duas foi simulada e não dá conflito. Ordem sugerida para mesclar: harness, contas da empresa, melhorias. O lint
-só existe na branch do harness; rode `npm run check` depois de juntar as três.
+só existe na branch do harness; as três juntas passam em `npm run check` (conferido em 18/12/2026: 0 erros de
+lint, 59 de 59 testes).
 
 ## Convivência com o repositório original
 
