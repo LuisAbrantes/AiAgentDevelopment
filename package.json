@@ -6,10 +6,11 @@
     "dev": "node scripts/copy-pdf-worker.mjs && next dev",
     "build": "node scripts/migrate.mjs && node scripts/copy-pdf-worker.mjs && next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "migrate": "node scripts/migrate.mjs",
-    "test": "node --import tsx --test tests/*.test.ts"
+    "test": "node --import tsx --test tests/*.test.ts",
+    "check": "npm run typecheck && npm run lint && npm test"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
@@ -30,9 +31,12 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.29",
     "pg": "^8.23.1",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3"
