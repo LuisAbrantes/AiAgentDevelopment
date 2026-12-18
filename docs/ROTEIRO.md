@@ -10,7 +10,9 @@ continua em `docs/PENDENCIAS.md`.
 
 - [x] Mapa do código: `docs/ARQUITETURA.md`
 - [x] Regras e guia para agentes de código: `AGENTS.md`
-- [ ] Rodar o site na máquina com chaves próprias (Groq e brapi). Depende das contas da empresa
+- [x] Rodar o site na máquina com chaves próprias (Groq e brapi). Feito em 18/12/2026 com as chaves da empresa:
+      o chat, as cotações e a renda fixa respondem. Sem Supabase local, login e banco aparecem como "em
+      configuração" e `/api/health` devolve `ok: false`, como esperado
 
 ### 2. Centralizar tudo nas contas da empresa
 
@@ -21,7 +23,8 @@ verificação e forma de voltar atrás, está em `docs/MIGRACAO_CONTAS.md` (bran
 - [ ] Ligar a verificação em duas etapas nesse e-mail
 - [x] Abrir com esse e-mail: organização `monixing` no GitHub, conta na Vercel, organização no Supabase, Groq e
       brapi (feito em 18/12/2026; todas vazias, com o dono atual do repositório convidado para a organização)
-- [ ] Enviar ao dono atual a lista do que só ele consegue fazer (seção 3 do documento de migração)
+- [x] Enviar ao dono atual a lista do que só ele consegue fazer (seção 3 do documento de migração). Enviada
+      por e-mail em 18/12/2026; aguardando as respostas e o aceite do convite do GitHub
 - [ ] Transferir Supabase, depois Vercel, depois GitHub, com a `main` congelada durante a troca do banco
 - [ ] Emitir chaves novas, recriar o login com Google e desligar o que ficou nas contas antigas
 
@@ -33,6 +36,9 @@ A lista completa, com evidência (32 achados: 2 altos, 13 médios, 17 baixos), e
 - [x] Redirecionamento aberto no login: o parâmetro `next` aceitava endereços de outro site. Corrigido na branch
 - [x] B3SA3, BDRs e ETFs ficavam sem cotação ao vivo; IR negativo em simulação com prejuízo; laço infinito com
       data inválida em títulos com cupom. Corrigidos na branch, com teste
+- [x] Chat do FinAgent: pergunta de definição que casava com a lista de palavras (ex.: "o que é a Selic?") era
+      respondida e terminava com mensagem de erro, porque o Groq recusa o passo forçado sem ferramenta. Agora a
+      resposta direta é entregue sem erro (achado em 18/12/2026 ao rodar localmente; não está em `MELHORIAS.md`)
 - [ ] O chat do FinAgent aceita qualquer visitante e o limite por IP não se sustenta na Vercel: risco de custo.
       Trocar por um limite persistente e baixar o teto de tokens por pedido
 - [ ] Inscrever um e-mail na newsletter devolve o token de cancelamento dele: qualquer pessoa cancela a inscrição
@@ -70,18 +76,17 @@ Decidido: o front-end será refeito, mas não agora. Antes de começar:
 
 ## Como as frentes estão separadas
 
-Cada frente tem a própria branch, para poder ser revisada e mesclada sozinha.
+Cada frente tem a própria branch, para poder ser revisada e mesclada sozinha. As três primeiras já entraram na
+`main` do fork pelos pull requests #1, #3 e #2 (18/12/2026); a tabela fica como registro de quem mexeu em quê.
 
 | Frente | Branch | Arquivos |
 |---|---|---|
 | Harness e organização | `LuisAbrantes/Monixing` | `AGENTS.md`, `CLAUDE.md`, `docs/ARQUITETURA.md`, `docs/ROTEIRO.md`, `eslint.config.mjs`, `.github/workflows/ci.yml`, `README.md`, `package.json` |
 | Contas da empresa | `LuisAbrantes/contas-empresa` | `docs/MIGRACAO_CONTAS.md`, `.env.example`, `supabase/README.md`, uma linha de `lib/market.ts` |
 | Melhorias de lógica | `LuisAbrantes/melhorias` | `docs/MELHORIAS.md`, correções em `lib/`, em cinco rotas de `app/api/`, em `app/auth/callback`, `AuthForm.tsx` e `scripts/migrate.mjs`, e testes novos em `tests/` |
+| Chat: passo forçado | `LuisAbrantes/chat-ferramenta-obrigatoria` | `lib/agent/run.ts`, `docs/ROTEIRO.md`, `docs/MIGRACAO_CONTAS.md` |
 
-O único arquivo em comum é `lib/market.ts` (contas da empresa e melhorias), em linhas diferentes: a mescla das
-duas foi simulada e não dá conflito. Ordem sugerida para mesclar: harness, contas da empresa, melhorias. O lint
-só existe na branch do harness; as três juntas passam em `npm run check` (conferido em 18/12/2026: 0 erros de
-lint, 59 de 59 testes).
+Com as três primeiras na `main`, `npm run check` passa (18/12/2026: 0 erros de lint e 5 avisos, 59 de 59 testes).
 
 ## Convivência com o repositório original
 
@@ -91,3 +96,6 @@ lint, 59 de 59 testes).
   (`lib/wallet.ts`, `lib/pdf-tables.ts`), páginas legais para pessoa física (`content/site.ts`, páginas legais,
   `Footer`, `README.md`) e a fonte Monixing Sans (`app/globals.css`, `app/layout.tsx`). Evite mexer nesses
   arquivos e mover pastas até elas entrarem na `main`.
+- O `upstream/main` está um commit à frente do fork (`ec54973`, rótulos do gráfico 3D em
+  `components/home/RateSurface.tsx` e duas linhas de `app/globals.css`). Só interface; trazer quando for
+  conveniente com `git merge upstream/main`.
