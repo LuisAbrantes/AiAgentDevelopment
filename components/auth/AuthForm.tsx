@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { LEGAL } from "@/content/site";
+import { safeNextPath } from "@/lib/safe-redirect";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { authError } from "./authErrors";
 import { loadProviders, useProviders } from "@/lib/supabase/providers";
@@ -30,8 +31,8 @@ export function AuthForm() {
   const router = useRouter();
   const params = useSearchParams();
   const supabase = supabaseBrowser();
-  const rawNext = params.get("next");
-  const next = rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/conta";
+  // Só caminhos internos (ver lib/safe-redirect.ts): o destino vai para router.replace e para o /auth/callback
+  const next = safeNextPath(params.get("next"));
   const cb = `/auth/callback${next !== "/conta" ? `?next=${encodeURIComponent(next)}` : ""}`;
   const [mode, setMode] = useState<Mode>(params.get("modo") === "criar" ? "criar" : "entrar");
   const [name, setName] = useState("");
