@@ -69,7 +69,7 @@ Verificação: cada conta abre com o e-mail da empresa. Nada em produção mudou
 | Serviço | O que existe | Falta |
 |---|---|---|
 | E-mail | Conta Google da empresa | Ligar a verificação em duas etapas |
-| GitHub | Organização `monixing` (plano Free), criada pela conta pessoal do Luis, com o e-mail da empresa como contato | Convidar o Cauã; receber o repositório (passo 4) |
+| GitHub | Organização `monixing` (plano Free), criada pela conta pessoal do Luis, com o e-mail da empresa como contato | O Cauã aceitar o convite de dono, enviado em 18/12/2026; receber o repositório (passo 4) |
 | Vercel | Conta no plano Hobby, time "Monixing", login pela conta Google da empresa | Receber o projeto (passo 3) |
 | Supabase | Organização "Monixing" no plano Free, login por e-mail e senha, sem projeto | Receber o projeto (passo 2) |
 | Groq | Conta e chave `monixing-site`, testada | Colocar na Vercel (passo 5) |
