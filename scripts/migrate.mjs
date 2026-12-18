@@ -35,7 +35,7 @@ try {
     }
   }
   const { rows } = await client.query(
-    "select table_name from information_schema.tables where table_schema = 'public' and table_name in ('profiles','investor_profiles','newsletter_subscribers','workspaces') order by 1",
+    "select table_name from information_schema.tables where table_schema = 'public' and table_name in ('profiles','investor_profiles','newsletter_subscribers','workspaces','market_snapshots') order by 1",
   );
   console.log(`[migrate] tabelas presentes: ${rows.map((r) => r.table_name).join(", ") || "nenhuma"}`);
 } catch (e) {

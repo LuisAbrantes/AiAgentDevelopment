@@ -5,7 +5,8 @@ import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-const TABLES = ["profiles", "investor_profiles", "newsletter_subscribers", "workspaces"] as const;
+// Todas as tabelas criadas em supabase/migrations (tests/migrations.test.ts confere que nenhuma fica de fora)
+const TABLES = ["profiles", "investor_profiles", "newsletter_subscribers", "workspaces", "market_snapshots"] as const;
 
 /**
  * Diagnóstico da integração: só respostas sim/não, nunca chaves, endereços internos ou contagens de usuários.
