@@ -1,7 +1,7 @@
 # Migração das contas para a empresa
 
 Roteiro para tirar cada serviço do Monixing das contas pessoais do Cauã e colocá-lo em contas da empresa,
-abertas com o e-mail `<email-da-empresa>` (ainda a criar). Escrito em 18/12/2026.
+abertas com o e-mail `<email-da-empresa>` (criado em 18/12/2026). Escrito em 18/12/2026.
 
 **Como ler:** "Luis" é quem está assumindo a operação; "Cauã" é o dono atual das contas. O repositório é público:
 não escreva aqui chaves, senhas nem e-mails pessoais.
@@ -191,6 +191,9 @@ dele no passo 8.
 
 Só se `loginProviders.google` estiver `true` no `/api/health`.
 
+**Situação em 18/12/2026:** o `/api/health` de produção responde `google: false` e `apple: false`. Não há nada
+a migrar neste passo; ele só volta a valer se um dos dois logins for ligado antes do fim da migração.
+
 - **Caminho A:** o Cauã inclui a conta Google da empresa como proprietária do projeto no Google Cloud e depois
   sai. Client ID e segredo não mudam, e nada muda no Supabase **(confirmar na documentação)**.
 - **Caminho B:** o Luis cria projeto e cliente OAuth novos com a conta da empresa, usando o mesmo endereço de
@@ -232,14 +235,20 @@ Só depois de uma semana com tudo verificado:
 
 Tudo que só o dono atual consegue fazer, na ordem. Cada item leva poucos minutos.
 
+**Situação em 18/12/2026:** a lista foi enviada ao Cauã por e-mail, com o e-mail da empresa em cópia. Ainda sem
+resposta. O `/api/health` é público e foi conferido pelo Luis, o que respondeu três das perguntas.
+
 **Responder antes de começar**
 
-- [ ] Abrir `/api/health` no site e enviar a resposta.
+- [x] Abrir `/api/health` no site e enviar a resposta. Conferido em 18/12/2026: `ok: true`, `publicKeys`,
+      `serverKey` e `database` verdadeiros, quatro tabelas e `avatarStorage` verdadeiros,
+      `loginProviders`: e-mail ligado, Google e Apple desligados.
 - [ ] A Vercel está em conta pessoal (Hobby) ou em time pago?
 - [ ] O banco foi criado pela aba Storage da Vercel ou direto em supabase.com?
+- [ ] Com que e-mail o Cauã entra no painel do Supabase? É o que falta para o convite do passo 2.
 - [ ] A qual repositório do GitHub o projeto da Vercel está ligado?
-- [ ] Login com Google está ativo? Em que conta Google está o projeto do Google Cloud?
-- [ ] Login com Apple está ativo? Existe conta no Apple Developer Program e o arquivo `.p8`?
+- [x] Login com Google está ativo? Não (ver o `/api/health` acima).
+- [x] Login com Apple está ativo? Não (ver o `/api/health` acima).
 - [ ] Quais chaves estão configuradas na Vercel (Groq, Anthropic, brapi)? Não envie os valores.
 - [ ] Há alguma configuração feita só no painel do Supabase (modelos de e-mail, SMTP, URLs)?
 
@@ -251,7 +260,8 @@ Tudo que só o dono atual consegue fazer, na ordem. Cada item leva poucos minuto
 - [ ] Transferir o projeto da Vercel para o time da empresa, ou criar o pedido de transferência e enviar o
       código, que vale 24 horas (passo 3).
 - [ ] Aceitar o convite da organização no GitHub e transferir o repositório (passo 4).
-- [ ] Incluir a conta Google da empresa como proprietária do projeto no Google Cloud (passo 6).
+- [x] Incluir a conta Google da empresa como proprietária do projeto no Google Cloud (passo 6). Não se aplica:
+      o login com Google está desligado.
 - [ ] Depois de tudo verificado: revogar as chaves antigas e desinstalar a integração antiga, nessa ordem
       e com o cuidado do passo 8.
 
@@ -273,7 +283,7 @@ Tudo que só o dono atual consegue fazer, na ordem. Cada item leva poucos minuto
    endereço próprio e deixar o gratuito como recuperação.
 3. **GitHub.** Nome da organização e do repositório. O repositório é público e não tem licença: decidir
    entre torná-lo privado ou publicar uma licença.
-4. **Login com Apple.** Confirmar se está ativo antes de qualquer mudança de conta.
+4. **Login com Apple.** Resolvido em 18/12/2026: está desligado em produção, assim como o do Google.
 5. **Planos.** Conferir se o plano gratuito da Vercel permite uso comercial e se o plano Free do Supabase
    atende (pausa por inatividade, sem backups) **(confirmar na documentação)**. A conta da empresa na Vercel
    foi aberta no Hobby, que é individual: para ter uma segunda pessoa com acesso (decisão 6) é preciso o plano

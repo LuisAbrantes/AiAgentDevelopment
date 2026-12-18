@@ -192,20 +192,30 @@ async function runAgentGroq(
   const forceTool = typeof lastUser?.content === "string" && NEEDS_TOOL.test(lastUser.content);
 
   for (let iteration = 0; iteration < MAX_ITERATIONS; iteration++) {
+    const forced = iteration === 0 && forceTool;
+    // No passo forçado o texto fica retido: se o modelo responder sem chamar ferramenta, o Groq só avisa
+    // no fim do stream, e a resposta já teria ido ao cliente seguida de uma mensagem de erro.
+    let held = "";
     let out: Awaited<ReturnType<typeof groqStream>>;
     try {
       out = await groqStream(
         {
           messages,
           tools: GROQ_TOOLS,
-          tool_choice: iteration === 0 && forceTool ? "required" : "auto",
+          tool_choice: forced ? "required" : "auto",
           max_tokens: 4000,
           temperature: 0.2,
         },
-        (delta) => emit({ type: "text", text: delta }),
+        (delta) => (forced ? (held += delta) : emit({ type: "text", text: delta })),
         signal,
       );
     } catch (err) {
+      // Pergunta que casou com NEEDS_TOOL mas não precisa de dado (ex.: "o que é a Selic?"): o modelo
+      // respondeu direto. O texto retido é a resposta completa; entrega e encerra, sem erro.
+      if (forced && held && err instanceof GroqError && /tool choice is required/i.test(err.message)) {
+        emit({ type: "text", text: held });
+        break;
+      }
       // Cota por minuto esgotada: espera o tempo indicado pelo Groq e tenta de novo (até GROQ_MAX_WAITS vezes).
       const wait = err instanceof GroqError ? err.retryAfter : null;
       if (wait === null || wait > GROQ_MAX_WAIT_S || waits >= GROQ_MAX_WAITS || signal?.aborted) throw err;
@@ -215,6 +225,7 @@ async function runAgentGroq(
       iteration--;
       continue;
     }
+    if (held) emit({ type: "text", text: held });
 
     if (out.toolCalls.length === 0) {
       if (out.finishReason === "length") emit({ type: "text", text: "\n\n_(Resposta cortada pelo limite de tamanho.)_" });
