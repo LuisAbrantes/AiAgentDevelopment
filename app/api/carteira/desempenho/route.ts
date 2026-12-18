@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isB3Ticker } from "@/lib/b3-ticker";
 import { getCryptoQuotes, getDailyCloses, getDividends, getLiveQuotes, getMacroIndicators } from "@/lib/market";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 
@@ -36,7 +37,7 @@ export async function GET(req: Request) {
   const rl = rateLimit(`desempenho:${clientIp(req)}`, 30, 60_000);
   if (!rl.allowed) return NextResponse.json({ error: "Muitas consultas seguidas." }, { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } });
   const sp = new URL(req.url).searchParams;
-  const rv = [...new Set((sp.get("rv") ?? "").toUpperCase().split(",").map((s) => s.trim()).filter((s) => /^[A-Z]{4}\d{1,2}B?$/.test(s)))].slice(0, 40);
+  const rv = [...new Set((sp.get("rv") ?? "").toUpperCase().split(",").map((s) => s.trim()).filter((s) => isB3Ticker(s, { balcao: true })))].slice(0, 40);
   const cr = [...new Set((sp.get("cr") ?? "").toLowerCase().split(",").map((s) => s.trim()).filter((s) => /^[a-z0-9-]{2,64}$/.test(s)))].slice(0, 25);
 
   const [live, daily, crypto, macro, divs] = await Promise.all([

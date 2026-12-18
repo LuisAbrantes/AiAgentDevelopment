@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isB3Ticker } from "@/lib/b3-ticker";
 import { getFundamentals } from "@/lib/fundamentals";
 import { getListedAssets, lookupAsset, type AssetClass } from "@/lib/market";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
@@ -13,7 +14,7 @@ export async function GET(req: Request) {
   const rl = rateLimit(`carteira:${clientIp(req)}`, 20, 60_000);
   if (!rl.allowed) return NextResponse.json({ error: "Muitas consultas seguidas. Tente de novo em instantes." }, { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } });
   const raw = new URL(req.url).searchParams.get("t") ?? "";
-  const tickers = [...new Set(raw.toUpperCase().split(",").map((s) => s.trim()).filter((s) => /^[A-Z]{4}\d{1,2}B?$/.test(s)))].slice(0, 80);
+  const tickers = [...new Set(raw.toUpperCase().split(",").map((s) => s.trim()).filter((s) => isB3Ticker(s, { balcao: true })))].slice(0, 80);
   if (!tickers.length) return NextResponse.json({ error: "Informe ao menos um código, como PETR4." }, { status: 400 });
 
   const [f, list] = await Promise.all([getFundamentals(tickers), getListedAssets().catch(() => null)]);
