@@ -39,3 +39,9 @@ Resultado em 18/12/2026: **59 testes, 59 aprovados, 0 reprovados**.
 - `b3-ticker.test.ts`: código da B3 com dígito na raiz (B3SA3, BDRs, ETFs); formatos recusados; sufixo de balcão; símbolo do Yahoo.
 - `safe-redirect.test.ts`: destino depois do login sempre dentro do site (barra invertida, TAB, quebra de linha e `//`).
 - `migrations.test.ts`: tabelas esperadas existem, toda tabela pública tem RLS, e `/api/health` e `scripts/migrate.mjs` conferem todas. Não é teste financeiro; fica aqui por ser o único registro dos testes.
+
+## O ano em dias úteis (7 testes novos)
+
+- `ano-util.test.ts`: eixo de 252 dias úteis sem feriado nem fim de semana, CDI dia a dia, poupança só no aniversário,
+  cotação com buraco curto e longo, IPCA distribuído no mês e parado quando não publicado, série incompleta vira
+  `null`, e símbolo do dia.

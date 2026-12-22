@@ -1,6 +1,5 @@
 /**
- * Ícones próprios da Monixing. Desenhados no mesmo traço duplo do logo
- * (uma linha principal e um eco fino deslocado), sem bibliotecas de ícones.
+ * Ícones próprios da Monixing, em traço reto e sem bibliotecas de ícones.
  */
 type P = { className?: string };
 
@@ -55,15 +54,6 @@ export function IconDaily({ className }: P) {
       <path d="M3 6h18v13H3z" />
       <path d="M3 6l9 7 9-7" opacity={0.55} />
       <path d="M6 3.5h12" opacity={0.4} strokeWidth={1} />
-    </svg>
-  );
-}
-
-/** Seta da marca: haste com corte diagonal, como as pernas do M */
-export function Seta({ className }: P) {
-  return (
-    <svg {...base} viewBox="0 0 20 12" className={className ?? "seta"} strokeWidth={1.6}>
-      <path d="M1 6h16M12 1.5L17 6l-5 4.5" />
     </svg>
   );
 }

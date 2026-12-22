@@ -5,7 +5,6 @@ import type { MonthlyPoint } from "@/lib/market";
 import { motionOff, useInView } from "./useInView";
 
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-const ITEMS = ["🍞", "🥛", "☕", "🍚", "🫘", "🍌", "🥚", "🧀", "🍅", "🧈"];
 
 /**
  * Máquina do tempo: quanto R$ 100 de um ano antigo valem hoje, com o IPCA oficial mês a mês.
@@ -55,7 +54,6 @@ export function InflationMachine({ series }: { series: MonthlyPoint[] }) {
     return `${i ? "L" : "M"}${((k / (idx.length - 1)) * W).toFixed(1)} ${(H - (Math.log(p.f) / Math.log(fMax)) * (H - 6) - 3).toFixed(1)}`;
   }).join(" ");
   const mx = (startI / (idx.length - 1)) * W;
-  const items = Math.round(shown * ITEMS.length);
 
   return (
     <div className="tm" ref={ref}>
@@ -69,10 +67,6 @@ export function InflationMachine({ series }: { series: MonthlyPoint[] }) {
         <div className="tm-note" aria-hidden>
           <div className="tm-note-full"><span>R$ 100</span></div>
           <div className="tm-note-left" style={{ transform: `scaleX(${shown})` }} />
-          <span className="tm-note-val">hoje compra R$ {Math.round(shown * 100)}</span>
-        </div>
-        <div className="tm-basket" aria-hidden>
-          {ITEMS.map((it, i) => <span key={i} className={i < items ? "on" : ""}>{it}</span>)}
         </div>
       </div>
 
@@ -86,7 +80,7 @@ export function InflationMachine({ series }: { series: MonthlyPoint[] }) {
         <line x1={mx} x2={mx} y1={0} y2={H} className="tm-mark" />
         <circle cx={mx} cy={H - (Math.log(base) / Math.log(fMax)) * (H - 6) - 3} r={3.5} className="tm-dot" />
       </svg>
-      <p className="dim tm-cap">Preços acumulados desde {firstYear} (escala logarítmica). Itens da cesta são ilustrativos.</p>
+      <p className="dim tm-cap">Preços acumulados desde {firstYear} (escala logarítmica).</p>
     </div>
   );
 }

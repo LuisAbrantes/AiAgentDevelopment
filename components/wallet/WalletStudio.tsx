@@ -257,7 +257,7 @@ export function WalletStudio({ cdi, ipca, cdiLive, tesouro, tesouroAsOf }: { cdi
       {/* 1. Entrada */}
       <section className="ws-card ws-in" aria-labelledby="ws-in-t">
         <header className="ws-head">
-          <span className="ws-step">01</span>
+          <span className="ws-step">1</span>
           <div><h3 id="ws-in-t">Anexe ou descreva sua carteira</h3>
             <p className="dim">O arquivo é lido aqui no seu navegador e a carteira fica salva só neste aparelho. Para buscar cotações e indicadores, enviamos apenas os códigos dos ativos (ex.: PETR4).</p></div>
         </header>
@@ -391,7 +391,7 @@ export function WalletStudio({ cdi, ipca, cdiLive, tesouro, tesouroAsOf }: { cdi
       {hs.length > 0 && (
         <section className="ws-card" aria-labelledby="ws-h-t">
           <header className="ws-head">
-            <span className="ws-step">02</span>
+            <span className="ws-step">2</span>
             <div><h3 id="ws-h-t">Seus ativos ({hs.length})</h3>
               <p className="dim">Ações, FIIs, ETFs e BDRs são avaliados pela cotação do dia × quantidade. Na renda fixa, informe valor, taxa e vencimento.</p></div>
             <button type="button" className="ws-link ws-clear" onClick={() => { if (confirm("Remover todos os ativos desta carteira?")) setHs([]); }}>Limpar carteira</button>
@@ -460,7 +460,7 @@ export function WalletStudio({ cdi, ipca, cdiLive, tesouro, tesouroAsOf }: { cdi
       {(tickers.length > 0 || hs.some((h) => h.kind === "cripto" || isRF(h.kind))) && (
         <section className="ws-card" aria-labelledby="ws-pf-t">
           <header className="ws-head">
-            <span className="ws-step">03</span>
+            <span className="ws-step">3</span>
             <div><h3 id="ws-pf-t">Desempenho dos ativos</h3>
               <p className="dim">Como cada ativo está se comportando, com preços da B3, da CoinGecko e taxas do Banco Central, e o seu resultado pelo preço médio ou valor aplicado.</p></div>
           </header>
@@ -471,7 +471,7 @@ export function WalletStudio({ cdi, ipca, cdiLive, tesouro, tesouroAsOf }: { cdi
       {/* 3. Perfil e instituições */}
       <section className="ws-card ws-cfg" aria-labelledby="ws-cfg-t">
         <header className="ws-head">
-          <span className="ws-step">{hs.length ? "04" : "02"}</span>
+          <span className="ws-step">{hs.length ? "4" : "2"}</span>
           <div><h3 id="ws-cfg-t">Seu perfil e onde você investe</h3>
             <p className="dim">{savedWeights ? "Usando a carteira-modelo do perfil salvo na sua conta." : "Faça o estudo de perfil acima para uma carteira-modelo personalizada, ou escolha um perfil."}</p></div>
         </header>
@@ -488,7 +488,7 @@ export function WalletStudio({ cdi, ipca, cdiLive, tesouro, tesouroAsOf }: { cdi
       {report && (
         <section className="ws-card ws-x" aria-labelledby="ws-x-t">
           <header className="ws-head">
-            <span className="ws-step">{hs.length ? "05" : "03"}</span>
+            <span className="ws-step">{hs.length ? "5" : "3"}</span>
             <div><h3 id="ws-x-t">Raio-X da alocação</h3><p className="dim">Comparado com a carteira-modelo do perfil {PROFILES.find((p) => p.id === profile)?.label.toLowerCase()}.</p></div>
           </header>
           <div className="ws-x-grid">
@@ -560,7 +560,7 @@ export function WalletStudio({ cdi, ipca, cdiLive, tesouro, tesouroAsOf }: { cdi
       {tickers.length > 0 && (
         <section className="ws-card" aria-labelledby="ws-f-t">
           <header className="ws-head">
-            <span className="ws-step">{hs.length ? "06" : "04"}</span>
+            <span className="ws-step">{hs.length ? "6" : "4"}</span>
             <div><h3 id="ws-f-t">Ações e FIIs: indicadores fundamentalistas</h3>
               <p className="dim">Valuation, rentabilidade, endividamento, balanço e governança de cada ativo. Passe o mouse no cabeçalho para ver o critério.</p></div>
           </header>
@@ -580,7 +580,7 @@ export function WalletStudio({ cdi, ipca, cdiLive, tesouro, tesouroAsOf }: { cdi
       {hs.some((h) => isRF(h.kind)) && (
         <section className="ws-card" aria-labelledby="ws-rf-t">
           <header className="ws-head">
-            <span className="ws-step">{hs.length ? "07" : "05"}</span>
+            <span className="ws-step">{hs.length ? "7" : "5"}</span>
             <div><h3 id="ws-rf-t">Renda fixa: vencimentos e reinvestimento</h3>
               <p className="dim">Títulos que vencem em até 90 dias ganham um plano para continuar rendendo, com as taxas de hoje do Tesouro Direto e o alvo mínimo para ofertas de banco.</p></div>
           </header>

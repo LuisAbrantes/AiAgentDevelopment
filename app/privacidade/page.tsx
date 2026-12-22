@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivacidadePage() {
   return (
-    <LegalPage eyebrow="LGPD" title="Política de Privacidade e Cookies">
+    <LegalPage title="Política de Privacidade e Cookies">
       <p>
         Esta política explica quais dados pessoais o site da Monixing trata, por que, com quem compartilha, por quanto
         tempo guarda e como você exerce seus direitos, nos termos da Lei Geral de Proteção de Dados (Lei 13.709/2018, “LGPD”).

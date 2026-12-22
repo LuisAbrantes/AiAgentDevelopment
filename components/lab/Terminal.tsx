@@ -138,7 +138,7 @@ export function Terminal({ initial }: { initial: LiveSnapshot }) {
   const data = snap.term;
   const ago = useAgo(syncedAt);
   const deck = deckOf(data, snap);
-  const [lines, setLines] = useState<Line[]>([{ id: 0, kind: "dim", text: 'FinAgent terminal v2 · dados sincronizados com as fontes · digite "ajuda" ou escolha um comando abaixo' }]);
+  const [lines, setLines] = useState<Line[]>([{ id: 0, kind: "dim", text: 'Dados sincronizados com as fontes · digite "ajuda" ou escolha um comando abaixo' }]);
   const [value, setValue] = useState("");
   const [typing, setTyping] = useState(false);
   const hist = useRef<string[]>([]);
@@ -200,8 +200,6 @@ export function Terminal({ initial }: { initial: LiveSnapshot }) {
   return (
     <div className="term" ref={box} onClick={() => input.current?.focus({ preventScroll: true })}>
       <div className="term-bar">
-        <span aria-hidden className="term-dots"><i /><i /><i /></span>
-        <span className="term-path" aria-hidden>finagent@monixing: ~</span>
         <span className={`term-sync is-${status}`} role="status" aria-live="off">
           <i aria-hidden />
           {status === "error" ? "reconectando" : status === "sync" ? "sincronizando" : "ao vivo"}
@@ -226,14 +224,13 @@ export function Terminal({ initial }: { initial: LiveSnapshot }) {
         </form>
       </div>
       <div className="term-deck" role="group" aria-label="Comandos rápidos">
-        {deck.map((c, i) => {
+        {deck.map((c) => {
           const key = c.cmd === "dolar" ? "USDBRL" : c.cmd === "ibov" ? "IBOV" : c.cmd === "cripto" ? "BTC" : "";
           const mv = key ? moves[key] : undefined;
           return (
             <button key={c.cmd} type="button" className={`td-card${c.live ? " is-live" : ""}`} onClick={(e) => { e.stopPropagation(); if (!typing) exec(c.cmd); }}
               aria-label={`Executar ${c.cmd}: ${c.title}, ${c.value}`}>
               <span className="td-top">
-                <span className="td-n" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
                 <span className="td-cmd" title={c.cmd}><b aria-hidden>›</b> {c.label ?? c.cmd}</span>
                 {c.live && <i className="td-dot" aria-hidden />}
               </span>

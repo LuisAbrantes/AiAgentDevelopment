@@ -189,7 +189,6 @@ export function CashVsInstallmentsTool({ cdi, ipca, cdiLive, cdiDate, id = "avis
   return (
     <section id={id} className="card tool duel" aria-labelledby={`${id}-t`} data-mode={pro ? "pro" : "simple"}>
       <header className="duel-head">
-        <span className="duel-kicker">DUELO · COMPRA INTELIGENTE</span>
         <h3 id={`${id}-t`}>À vista ou parcelado?</h3>
         <a className="tool-how" href="/metodologia#avista-parcelado" title="Fórmula, premissas e fontes desta ferramenta">Como calculamos?</a>
       </header>
@@ -210,7 +209,7 @@ export function CashVsInstallmentsTool({ cdi, ipca, cdiLive, cdiDate, id = "avis
       {ok && (
         <>
           <div className={`duel-verdict ${tie ? "is-tie" : parcWins ? "is-parc" : "is-cash"}`} aria-live="polite">
-            <span className="duel-v-k">{tie ? "EMPATE TÉCNICO" : parcWins ? "PARCELAR VENCE" : "À VISTA VENCE"}</span>
+            <span className="duel-v-k">{tie ? "Empate técnico" : parcWins ? "Parcelar vence" : "À vista vence"}</span>
             <strong>{tie ? "≈ R$ 0" : <>+<Num value={Math.abs(r.saving)} fmt={R$} /></>}</strong>
             <span className="duel-v-s">{tie ? "as duas opções custam o mesmo" : `de vantagem em dinheiro de hoje · ${pct(Math.abs(r.savingPct))} do preço à vista`}</span>
           </div>

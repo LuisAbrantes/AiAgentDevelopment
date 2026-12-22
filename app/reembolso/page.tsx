@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function ReembolsoPage() {
   return (
-    <LegalPage eyebrow="Consumidor" title="Política de Cancelamento e Reembolso">
+    <LegalPage title="Política de Cancelamento e Reembolso">
       <p>
         O conteúdo do site, o FinAgent AI e a newsletter Monixing Daily são <strong>gratuitos</strong>: não há cobrança e,
         portanto, nada a reembolsar. Esta política vale para serviços pagos da Monixing (como consultorias ou planos

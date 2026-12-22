@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { MonixingLogo } from "@/components/brand/MonixingLogo";
-import { Seta } from "@/components/brand/Icons";
+import { Simbolo } from "@/components/marca/Simbolo";
 
 export type LetterHeadline = { title: string; publisher: string };
 
@@ -79,7 +78,7 @@ export function NewsletterLetter({
           aria-labelledby={`${id}-title`}
         >
           <header className="nl-paper-head">
-            <span className="nl-paper-brand">MONIXING DAILY</span>
+            <span className="nl-paper-brand">Monixing Daily</span>
             <span className="nl-paper-date">{today ? `Edição de ${today.long}` : "Edição de hoje"}</span>
           </header>
           <h3 id={`${id}-title`} className="nl-paper-hello">Olá, {name}.</h3>
@@ -101,7 +100,7 @@ export function NewsletterLetter({
             </>
           )}
           <Link href={readHref} className="nl-paper-read">
-            Ler a edição de hoje <Seta />
+            Ler a edição de hoje
           </Link>
           <p className="nl-paper-sign">
             Equipe Monixing
@@ -124,7 +123,7 @@ export function NewsletterLetter({
       <div className="nl-env">
         <div className="nl-env-back" aria-hidden />
         <div className="nl-env-sheet" aria-hidden>
-          <span className="nl-paper-brand">MONIXING DAILY</span>
+          <span className="nl-paper-brand">Monixing Daily</span>
           <span className="nl-env-sheet-line" />
           <span className="nl-env-sheet-line short" />
         </div>
@@ -158,7 +157,7 @@ export function NewsletterLetter({
           disabled={phase === "opening"}
           aria-label={`Abrir a carta: inscrição confirmada para ${email}`}
         >
-          <MonixingLogo size={34} variant="mark" />
+          <Simbolo tamanho={26} />
         </button>
       </div>
       <p className="nl-env-hint">

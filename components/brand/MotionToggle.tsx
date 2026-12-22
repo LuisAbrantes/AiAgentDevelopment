@@ -17,10 +17,11 @@ export function MotionToggle() {
     } catch {}
   };
   return (
-    <button type="button" className="tape-toggle" onClick={toggle} aria-pressed={off}
+    <button type="button" className="pausa" onClick={toggle} aria-pressed={off}
       aria-label={off ? "Retomar animações e atualização automática" : "Pausar animações e atualização automática"}
       title={off ? "Retomar animações e atualização automática" : "Pausar animações e atualização automática"}>
-      <span aria-hidden>{off ? "▶" : "❚❚"}</span>
+      <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden fill="currentColor"><path d={off ? "M2 0L12 6L2 12Z" : "M1 0H4.5V12H1ZM7.5 0H11V12H7.5Z"} /></svg>
+      <span aria-hidden>{off ? "Retomar" : "Pausar"}</span>
     </button>
   );
 }

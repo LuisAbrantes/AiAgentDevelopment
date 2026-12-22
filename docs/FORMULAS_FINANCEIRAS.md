@@ -23,6 +23,19 @@
 | DCF | Σ FCF_t/(1+r)^t + FCF_n(1+g)/(r−g)/(1+r)^n − dívida líquida | `dcf2` |
 | Inflação implícita | (1+pré)/(1+real) − 1 | `breakevenInflation`, `breakeven` |
 
+### O ano em dias úteis (`lib/ano-util.ts`)
+
+| Conta | Fórmula | Função |
+|---|---|---|
+| CDI | Π(1 + CDI_dia); a taxa de um dia útil rende até o dia útil seguinte (SGS 12) | `fatorCdi` |
+| Poupança | Π(1 + taxa do período), creditada só no aniversário mensal; dias 29 a 31 passam para o dia 1º (SGS 195) | `fatorPoupanca` |
+| Bolsa e dólar | preço do dia / preço da partida; aceita no máximo 7 dias sem cotação | `fatorCotacao` |
+| Nível de preços | (1 + IPCA_mês)^(1/dias úteis do mês) por dia útil; mês não publicado não anda, e mais de 2 meses sem publicação anula a série | `nivelDePrecos` |
+| Valor real | fator / nível de preços | `valoresDaFaixa` |
+| Símbolo do dia | valor real do dia / valor real de 21 dias úteis antes − 1 | `simbolosDoDia` |
+
+Tudo antes de imposto, sem proventos nem custos. Série incompleta vira `null` e a tela mostra "indisponível".
+
 ## Antes × depois
 - Equivalência: `LCI/(1−IR)` → solução exata pelos líquidos (109,1% → 107,83%).
 - Oferta em % do CDI: `CDI × %` → capitalização diária (15,015% → 15,11%).

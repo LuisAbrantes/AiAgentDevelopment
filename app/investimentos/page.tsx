@@ -5,7 +5,7 @@ import { VariableIncomeExplorer } from "@/components/VariableIncomeExplorer";
 import { MarketMap } from "@/components/MarketMap";
 import { getFixedIncomeCatalog } from "@/lib/fixed-income-catalog";
 import { getCryptoMarkets, getListedAssets } from "@/lib/market";
-import { PageFx } from "@/components/fx/PageFx";
+import { FaixaAno } from "@/components/ano/FaixaAno";
 
 export const revalidate = 120;
 export const maxDuration = 60;
@@ -23,10 +23,8 @@ export default async function InvestimentosPage() {
 
   return (
     <>
-      <section className="page-head fx-head">
-        <PageFx variant="orbit" />
+      <section className="page-head">
         <div className="container">
-          <span className="eyebrow">Produtos de investimento</span>
           <h1>Encontre o investimento certo para o seu objetivo</h1>
           <p className="lead">
             Filtre a renda fixa por indexador (Selic, CDI, IPCA+, prefixado), por produto e por prazo, e compare pelo
@@ -38,6 +36,7 @@ export default async function InvestimentosPage() {
             <Link href="/oportunidades" className="btn btn-ghost">Radar Monixing</Link>
           </div>
         </div>
+        <FaixaAno ids={["bolsa", "cdi", "poupanca", "dolar", "parado"]} legenda="R$ 1.000 em cada destino." />
       </section>
 
       <section className="section-tight" id="renda-fixa">

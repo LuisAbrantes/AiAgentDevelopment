@@ -6,7 +6,7 @@ import { WalletStudio } from "@/components/wallet/WalletStudio";
 import { getTesouroBonds } from "@/lib/tesouro";
 import { FALLBACK_RATES } from "@/lib/finance";
 import { getMacroIndicators } from "@/lib/market";
-import { PageFx } from "@/components/fx/PageFx";
+import { FaixaAno } from "@/components/ano/FaixaAno";
 
 export const revalidate = 120;
 
@@ -32,23 +32,21 @@ export default async function CarteiraPage() {
 
   return (
     <>
-      <section className="page-head fx-head">
-        <PageFx variant="curve3d" />
+      <section className="page-head">
         <div className="container">
-          <span className="eyebrow">Planejamento</span>
           <h1>Monte sua carteira</h1>
           <p className="lead">
             Uma boa carteira começa pelo perfil: prazo, objetivo e o quanto você aguenta ver o patrimônio oscilar.
             Responda a 22 perguntas em 4 etapas e receba um estudo do seu perfil com dashboard, projeção do patrimônio e uma carteira de referência detalhada por produto.
           </p>
         </div>
+        <FaixaAno ids={["bolsa", "cdi", "dolar"]} legenda="Três comportamentos para combinar numa carteira." />
       </section>
       <section className="section-tight">
         <div className="container"><PortfolioBuilder cdi={cdi?.value ?? null} ipca={ipca?.value ?? null} /></div>
       </section>
       <section className="section-tight" id="anexar" aria-labelledby="anexar-t">
         <div className="container">
-          <span className="eyebrow">Carteira real</span>
           <h2 id="anexar-t">Anexe sua carteira e veja o raio-X</h2>
           <p className="muted" style={{ maxWidth: 820 }}>
             Envie o extrato da B3 ou da corretora, escreva seus investimentos ou adicione um a um. Calculamos a alocação, o <strong>Índice FYP de aderência</strong> ao seu perfil,
@@ -59,7 +57,6 @@ export default async function CarteiraPage() {
       </section>
       <section className="section-tight" aria-labelledby="compras-t">
         <div className="container">
-          <span className="eyebrow">Carteira no dia a dia</span>
           <h2 id="compras-t">À vista ou parcelado, com o dinheiro rendendo</h2>
           <p className="muted" style={{ maxWidth: 760 }}>
             Sua reserva aplicada pode pagar parte das compras. Compare o desconto à vista com o rendimento que o dinheiro teria até a última parcela.
@@ -69,7 +66,6 @@ export default async function CarteiraPage() {
       </section>
       <section className="section">
         <div className="container">
-          <span className="eyebrow">Simulador</span>
           <h2>Juros compostos: quanto seu dinheiro pode virar</h2>
           <p className="muted" style={{ maxWidth: 760 }}>
             Veja a diferença entre valor <strong>bruto</strong> (antes do IR), <strong>líquido</strong> (depois do IR) e{" "}

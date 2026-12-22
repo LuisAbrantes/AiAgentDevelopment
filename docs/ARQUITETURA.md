@@ -26,7 +26,8 @@ de sessão do Supabase em `/conta`, `/gestao`, `/entrar`, `/auth` e `/api/conta`
 
 | Rota | O que mostra | Módulos de `lib/` | Cache |
 |---|---|---|---|
-| `/` | Página inicial: painel de mercado, pulso, aulas, laboratório, medo e ganância, mapa do mercado | `news` e seções que buscam dados por conta própria | 30 s |
+| `/` | Página inicial: o ano em dias úteis (peça 3D), um dia parado, contagem do IR de LCI e LCA, FinAgent, notícias, newsletter, contato | `ano`, `ano-util`, `market`, `finance`, `news` | veja `revalidate` em `app/page.tsx` |
+| `/mercado` | Painel ao vivo, medo e ganância, mapa do mercado, superfície 3D, laboratório e aulas (saíram da página inicial) | `live-snapshot`, `market`, `sentiment`, `macro` | veja `revalidate` em `app/mercado/page.tsx` |
 | `/carteira` | Questionário de perfil, importação da carteira, juros compostos, à vista × parcelado | `market`, `tesouro`, `finance` | 120 s |
 | `/investimentos` | Exploradores de renda fixa e renda variável, mapa do mercado | `fixed-income-catalog`, `market` | 120 s |
 | `/oportunidades` | "Radar": renda fixa contra o CDI, ações, FIIs e criptos | `market`, `tesouro`, `fundamentals`, `fundamentals-score`, `finance` | 60 s |
@@ -72,6 +73,7 @@ Limite por IP via `lib/rate-limit.ts` em quase todas; as exceções estão marca
 | Dados de mercado | `market.ts` (842 linhas), `live-snapshot.ts`, `live-types.ts`, `tesouro.ts`, `macro.ts`, `sentiment.ts`, `news.ts`, `news-types.ts`, `market-hours.ts` | Cotações, índices, câmbio, criptos, Tesouro, painel macro, notícias, horário do pregão | Banco Central (SGS, PTAX, Focus), Yahoo Finance, brapi.dev, CoinGecko, Tesouro Transparente, CNN, alternative.me, RSS |
 | Fundamentos | `fundamentals.ts`, `fundamentals-score.ts`, `asset-dossier.ts` | Indicadores por empresa, nota de ações e FIIs, ficha do ativo | Fundamentus, B3 |
 | Renda fixa | `fixed-income-catalog.ts`, `anbima.ts`, `coupon-bonds.ts`, `ir-isentos.ts` | Catálogo de produtos, debêntures, fluxo de títulos com cupom, regra dos isentos | ANBIMA |
+| O ano em dias úteis | `ano.ts` (busca), `ano-util.ts` (contas puras) | Fator diário de cada destino e movimento que desenha o símbolo; alimenta a marca inteira | Banco Central, Yahoo Finance |
 | Matemática financeira | `finance.ts`, `tools.ts`, `installments.ts`, `calendar.ts` | IR, IOF, juros compostos, comparação de renda fixa, amortização, Monte Carlo, dias úteis | nada (funções puras) |
 | Carteira e perfil | `wallet.ts` (830 linhas), `pdf-tables.ts`, `portfolio.ts`, `investorProfile.ts`, `pocket.ts` | Importação de extratos, perfil do investidor, diagnóstico da `/gestao` | Supabase (`investorProfile.ts`) |
 | Agente | `agent/run.ts`, `agent/groq.ts`, `agent/tools.ts`, `agent/system-prompt.ts` | FinAgent | Groq, Anthropic |
@@ -118,8 +120,11 @@ A lista de séries, endpoints e periodicidade de cada fonte está em `docs/FONTE
 ## Como `components/` está organizado
 
 - **Subpastas por área:** `account` (`/conta`), `auth` (`/entrar`), `wallet` (`/carteira`), `gestao` (`/gestao`),
-  `tools` (`/ferramentas`), `home`, `lab`, `pulse` e `learn` (página inicial), `sentiment`, `fx` (fundos animados)
-  e `brand` (logos, faixa de cotações, `useLive`).
+  `tools` (`/ferramentas`), `inicio` (seções da página inicial), `ano` (peça 3D em Three.js, com versão SVG para quem
+  está sem WebGL ou com animação pausada), `marca` (símbolo, régua do ano, vídeo do ícone), `home`, `lab`, `pulse` e
+  `learn` (`/mercado`), `sentiment`, `fx` (projeção 3D) e `brand` (ícones, faixa de cotações, `useLive`).
+- **Estilos:** `app/globals.css` (base e páginas internas), `app/marca.css` (símbolo, cabeçalho, rodapé, componentes da
+  marca) e `app/inicio.css` (página inicial). Regra da marca: cor só aparece quando representa um dado.
 - **Soltos na raiz, por função:** estrutura (`Header`, `Footer`, `CookieNotice`, `RouteTransitions`,
   `ChatWidget`), chat (`Chat`, `Markdown`), mercado (`MarketDashboard`, `MarketMap`, `MarketHeatmap`,
   `NewsBrowser`), investimentos (`FixedIncomeExplorer`, `VariableIncomeExplorer`, `AssetSheet`, `AssetDossier`),

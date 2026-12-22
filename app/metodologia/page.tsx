@@ -15,7 +15,9 @@ const FONTES: Src[] = [
   { dado: "CDI anualizado (base 252)", fonte: "Banco Central, SGS 4389", url: "https://www3.bcb.gov.br/sgspub", freq: "diária", atraso: "dado do dia útil anterior" },
   { dado: "CDI acumulado no mês (Raio-X)", fonte: "Banco Central, SGS 4391", url: "https://www3.bcb.gov.br/sgspub", freq: "mensal (mês corrente parcial é descartado)", atraso: "mês anterior fechado" },
   { dado: "IPCA acumulado em 12 meses", fonte: "Banco Central, SGS 13522 (dado do IBGE)", url: "https://www.ibge.gov.br/explica/inflacao.php", freq: "mensal", atraso: "cerca de 10 dias após o mês" },
-  { dado: "IPCA mensal (máquina do tempo)", fonte: "Banco Central, SGS 433 (dado do IBGE)", url: "https://www3.bcb.gov.br/sgspub", freq: "mensal", atraso: "cerca de 10 dias após o mês" },
+  { dado: "CDI diário (o ano em dias úteis)", fonte: "Banco Central, SGS 12", url: "https://www3.bcb.gov.br/sgspub", freq: "diária", atraso: "dia útil anterior" },
+  { dado: "Ibovespa diário (o ano em dias úteis)", fonte: "B3 via Yahoo Finance (^BVSP)", url: "https://finance.yahoo.com/quote/%5EBVSP/history/", freq: "diária", atraso: "último fechamento" },
+  { dado: "IPCA mensal (máquina do tempo e o ano em dias úteis)", fonte: "Banco Central, SGS 433 (dado do IBGE)", url: "https://www3.bcb.gov.br/sgspub", freq: "mensal", atraso: "cerca de 10 dias após o mês" },
   { dado: "Poupança", fonte: "Banco Central, SGS 195", url: "https://www3.bcb.gov.br/sgspub", freq: "diária (rendimento do período mensal)", atraso: "dia útil anterior" },
   { dado: "Dólar: PTAX e série histórica", fonte: "Banco Central, PTAX (Olinda) e SGS 1", url: "https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes", freq: "boletins ao longo do dia", atraso: "PTAX do dia fecha às 13h" },
   { dado: "Dólar e euro à vista", fonte: "Yahoo Finance (USDBRL=X, EURBRL=X)", url: "https://finance.yahoo.com", freq: "a cada minuto", atraso: "cotação de mercado, não oficial" },
@@ -46,7 +48,6 @@ export default async function MetodologiaPage() {
     <>
       <section className="page-head">
         <div className="container">
-          <span className="eyebrow">Transparência</span>
           <h1>Fontes de dados e metodologia</h1>
           <p className="lead">Cada número da Monixing vem de uma fonte identificada ou de uma conta documentada aqui. Quando uma fonte cai, o site avisa; nunca troca o dado por um número inventado.</p>
           <p className="dim">Agora: Selic {ref(macro?.selic)} · CDI {ref(macro?.cdi)} · IPCA 12 meses {ref(macro?.ipca12m)} · Banco Central</p>
@@ -84,6 +85,8 @@ export default async function MetodologiaPage() {
             <li id="marcacao">Marcação a mercado: preço = soma dos fluxos descontados; duration de Macaulay, modificada <F>D/(1+y)</F> e convexidade; variação exata pela reprecificação.</li>
             <li id="cupons">Tesouro com cupons e renda mensal: datas dos cupons contadas de 6 em 6 meses para trás a partir do vencimento (NTN-F: 10% a.a. = 4,8809% por semestre; NTN-B: 6% a.a. = 2,9563% por semestre sobre o valor corrigido pelo IPCA); Renda+ com 240 e Educa+ com 60 parcelas mensais, a última no vencimento publicado (15/12). Pagamento em dia não útil vai para o próximo dia útil. Preço <F>Σ fluxo ÷ (1 + taxa)^(DU/252)</F>; IPCA projetado constante. IR estimado por pagamento: cada fluxo é um lote com custo igual ao seu valor presente na compra, tributado pela tabela regressiva do prazo; a apuração oficial pode diferir. Sem taxa de custódia da B3.</li>
             <li id="curva">Curva de juros: inflação implícita <F>(1 + pré)/(1 + IPCA+ real) − 1</F> entre títulos de prazo parecido do Tesouro Direto (não é a curva de juros futuros da B3) e taxa a termo <F>((1+r2)^t2/(1+r1)^t1)^(1/(t2−t1)) − 1</F>.</li>
+            <li id="ano-util">O ano em dias úteis: fator acumulado de R$ 1 nos últimos 252 dias úteis em cada destino. CDI: <F>Π(1 + CDI_dia)</F>; poupança: só rende no aniversário mensal; bolsa e dólar: <F>preço do dia / preço da partida</F>, sem proventos nem custos. A inflação de cada mês é distribuída por igual entre os dias úteis do mês, e mês ainda não publicado não anda. Valor real: <F>fator / nível de preços</F>. É antes de imposto e não prevê nada.</li>
+            <li id="simbolo">Símbolo do dia: a altura de cada uma das cinco lâminas é a variação real daquele destino nos últimos 21 dias úteis, em escala de raiz quadrada. Sem o dado, o símbolo volta ao desenho padrão.</li>
             <li id="renda-passiva">Renda passiva: perpetuidade com juro real mensal <F>renda/i_real_mensal</F>; consumo do patrimônio por N anos pelo valor presente da anuidade.</li>
             <li id="monte-carlo">Monte Carlo: retornos mensais lognormais com retorno real e volatilidade informados, semente fixa (resultados reproduzíveis), percentis 10/50/90, probabilidade de atingir a meta e de terminar abaixo do aportado. No modo avançado: até 10.000 trajetórias e carteira com três classes, choques normais correlacionados pela fatoração de Cholesky da matriz de correlação e rebalanceamento mensal aos pesos informados; volatilidade da carteira <F>√(Σ wᵢ wⱼ σᵢ σⱼ ρᵢⱼ)</F>. Convergência: intervalo de 95% da probabilidade (±1,96·√(p(1−p)/N)) e comparação com metade das trajetórias. Retornos, volatilidades e correlações são premissas editáveis, não previsões.</li>
             <li id="risco">Gestão de risco: tamanho da posição = risco em R$ / distância até o stop; o stop não garante a perda máxima (há gaps e slippage).</li>

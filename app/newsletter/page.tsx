@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Markdown } from "@/components/Markdown";
 import { NewsletterForm } from "@/components/NewsletterForm";
-import { Seta } from "@/components/brand/Icons";
 import { fmtDateTime } from "@/lib/format";
 import { getNews, pickHeadlines } from "@/lib/news";
 import { getDailyNewsletter, type Newsletter } from "@/lib/newsletter";
-import { PageFx } from "@/components/fx/PageFx";
+import { FaixaAno } from "@/components/ano/FaixaAno";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -29,10 +28,8 @@ export default async function NewsletterPage() {
 
   return (
     <>
-      <section className="page-head fx-head">
-        <PageFx variant="rain" />
-        <div className="container center">
-          <span className="eyebrow">Newsletter diária</span>
+      <section className="page-head">
+        <div className="container">
           <h1>Monixing Daily</h1>
           <p className="lead" style={{ marginBottom: 24 }}>
             Todo dia útil, uma edição completa: painel de números do mercado, economia e contas públicas, juros e renda fixa, câmbio e cenário internacional, bolsa e empresas, FIIs, cripto, o que acompanhar e um conceito financeiro. Gerada por inteligência artificial (FinAgent AI) com
@@ -40,6 +37,7 @@ export default async function NewsletterPage() {
           </p>
           <NewsletterForm readHref="#edicao" headlines={headlines.slice(0, 3).map((h) => ({ title: h.title, publisher: h.publisher }))} />
         </div>
+        <FaixaAno ids={["bolsa", "dolar", "cdi"]} real={false} legenda="Variação nominal." />
       </section>
       <section className="section-tight">
         <div className="container newsletter-layout" id="edicao">
@@ -62,7 +60,6 @@ export default async function NewsletterPage() {
             )}
           </div>
           <aside className="card">
-            <span className="eyebrow">Ao vivo</span>
             <h2 className="h3">Manchetes de hoje</h2>
             {headlines.length > 0 ? (
               <ul className="headline-list">
@@ -76,7 +73,7 @@ export default async function NewsletterPage() {
             ) : (
               <p className="muted">Notícias indisponíveis no momento.</p>
             )}
-            <Link href="/noticias" style={{ display: "inline-block", marginTop: 12 }}>Ver todas as notícias <Seta /></Link>
+            <Link href="/noticias" style={{ display: "inline-block", marginTop: 12 }}>Ver todas as notícias</Link>
           </aside>
         </div>
       </section>

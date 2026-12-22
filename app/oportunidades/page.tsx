@@ -6,7 +6,7 @@ import { getCryptoQuotes, getDailyCloses, getMacroIndicators, getQuotes, type Qu
 import { getFundamentals } from "@/lib/fundamentals";
 import { scoreFii, scoreStock, type Cell } from "@/lib/fundamentals-score";
 import { getTesouroBonds } from "@/lib/tesouro";
-import { PageFx } from "@/components/fx/PageFx";
+import { FaixaAno } from "@/components/ano/FaixaAno";
 
 export const revalidate = 60;
 
@@ -112,16 +112,15 @@ export default async function OportunidadesPage() {
 
   return (
     <>
-      <section className="page-head fx-head">
-        <PageFx variant="scatter" />
+      <section className="page-head">
         <div className="container">
-          <span className="eyebrow">Radar Monixing</span>
           <h1>Ativos que acompanhamos em renda fixa, ações, FIIs e cripto</h1>
           <p className="lead">
             Dados ao vivo dos ativos e estruturas que acompanhamos. Use como ponto de partida para estudo - estar no radar
             não é recomendação de compra, e variação de preço não é sinal de oportunidade por si só.
           </p>
         </div>
+        <FaixaAno ids={["bolsa", "cdi"]} legenda="Ibovespa contra o CDI." />
       </section>
 
       <section className="section-tight" id="renda-fixa">
@@ -135,7 +134,7 @@ export default async function OportunidadesPage() {
           {!fixed ? (
             <Unavailable msg={!macro.cdi.ok ? macro.cdi.error : "CDI"} />
           ) : (
-            <div className="grid grid-2">
+            <div className="grid radar-prazos">
               {fixed.map((f) => (
                 <div key={f.days}>
                   <h3>Prazo de {f.label}</h3>

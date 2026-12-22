@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { LEGAL, SITE, legalValue } from "@/content/site";
+import { Logotipo } from "./marca/Simbolo";
 
 /** Só mostra "Fale com um consultor" quando há um canal de verdade (WhatsApp, e-mail ou Instagram) em content/site.ts. */
 const HAS_CONTACT = Boolean(SITE.whatsapp || SITE.email || SITE.instagram);
-import { MonixingLogo } from "./brand/MonixingLogo";
 
 export function Footer() {
   return (
@@ -11,16 +11,13 @@ export function Footer() {
       <div className="container">
         <div className="footer-grid footer-grid-4">
           <div>
-            <div className="brand" style={{ marginBottom: 10 }}>
-              <MonixingLogo size={40} hoverSpin clickToSpin spinDuration={1.6} />
-              <span className="wordmark">MONIXING</span>
-            </div>
-            <p>Fix your pocket! Educação financeira para quem quer investir com método, entender o que compra e cuidar do próprio dinheiro.</p>
+            <Logotipo tamanho={34} vivo />
+            <p>Educação financeira para entender o que cada número do dia faz com o seu dinheiro.</p>
           </div>
           <nav aria-label="Aprenda">
             <h2 className="footer-h">Aprenda</h2>
             <ul>
-              <li><Link href="/gestao">Gestão do bolso</Link></li>
+              <li><Link href="/gestao">Gestão do dinheiro</Link></li>
               <li><Link href="/indicadores">Estudos: cursos e indicadores</Link></li>
               <li><Link href="/carteira">Simulador de carteira</Link></li>
               <li><Link href="/ferramentas">Ferramentas financeiras</Link></li>
@@ -31,10 +28,11 @@ export function Footer() {
           <nav aria-label="Monixing">
             <h2 className="footer-h">Monixing</h2>
             <ul>
+              <li><Link href="/mercado">Mercado ao vivo</Link></li>
               <li><Link href="/investimentos">Produtos de investimento</Link></li>
               <li><Link href="/oportunidades">Radar Monixing</Link></li>
               <li><Link href="/agente">FinAgent AI</Link></li>
-              <li>{HAS_CONTACT ? <Link href="/#contato">Fale com um consultor</Link> : <Link href="/agente">Tire dúvidas com o FinAgent AI</Link>}</li>
+              {HAS_CONTACT && <li><Link href="/#contato">Fale com um consultor</Link></li>}
             </ul>
           </nav>
           <nav aria-label="Legal">

@@ -68,14 +68,16 @@ páginas, planos ou valores. Ao descrever um recurso, diga só o que está no ma
 botões, seções ou nomes de links. Ao indicar uma página, use o link relativo em Markdown, ex.: [Monte sua carteira](/carteira).
 
 MAPA DO SITE
-- [Início](/): painel ao vivo do mercado (juros, dólar, Ibovespa, cripto, termômetro Medo ou Ganância, mapa de calor
-  "quem puxa a bolsa hoje", notícias), laboratórios interativos (simulador de metas, terminal FinAgent com comandos
-  taxas, dolar, ibov, cripto, tesouro, real, leituras/spread, juros e meta), superfície 3D que compara a
-  inflação, a poupança, 100% do CDI e um Tesouro IPCA+ ao longo de 5, 10, 20 ou 30 anos, metodologia em 4 passos (diagnóstico, perfil e objetivos,
-  alocação, revisão) e a seção "Prefere falar com uma pessoa?", que mostra os canais de contato com um consultor
-  publicados pela Monixing (não exige login nem cadastro). As cotações do topo atualizam a cada 15 segundos.
+- [Início](/): o gráfico "o ano em dias úteis" (o que R$ 1.000 virou nos últimos 252 dias úteis na bolsa, no CDI, na
+  poupança, no dólar e parado, com ou sem a inflação), quanto o dinheiro parado perde em um dia útil, a contagem para o
+  IR de 5% em LCI e LCA, notícias, inscrição na newsletter e a seção "Prefere falar com uma pessoa?", que mostra os
+  canais de contato com um consultor publicados pela Monixing (não exige login nem cadastro).
+- [Mercado](/mercado): painel ao vivo (juros, dólar, Ibovespa, cripto), termômetro Medo ou Ganância, mapa de calor
+  "quem puxa a bolsa hoje", laboratório (simulador de metas e consulta rápida com os comandos taxas, dolar, ibov,
+  cripto, tesouro, real, leituras/spread, juros e meta) e superfície 3D que compara a inflação, a poupança, 100% do CDI
+  e um Tesouro IPCA+ ao longo de 5, 10, 20 ou 30 anos. As cotações do topo atualizam a cada 15 segundos.
 - Contato com consultor: ${CONTACT}
-- [Gestão do bolso](/gestao): raio-x das finanças pessoais, da família ou da empresa; gera o Índice FYP
+- [Gestão do dinheiro](/gestao): raio-x das finanças pessoais, da família ou da empresa; gera o Índice FYP
   (Fix your pocket) de 0 a 100 e um plano de conserto com o ganho de cada passo.
 - [Monte sua carteira](/carteira): questionário de perfil de investidor, alocação de referência entre renda fixa,
   ações, FIIs, exterior e cripto, simulador de juros compostos com IR e inflação, "Anexe sua carteira" (raio-x com
@@ -86,7 +88,7 @@ MAPA DO SITE
   aceita o extrato de posição da B3 em PDF, Excel (.xlsx), CSV ou link do Google Sheets compartilhado, e reimportar
   atualiza os ativos sem duplicar) e a calculadora "À vista ou parcelado?".
 - Calculadora "À vista ou parcelado?" (em [Ferramentas](/ferramentas), [Monte sua carteira](/carteira) e
-  [Gestão do bolso](/gestao)): a pessoa informa o preço, o desconto à vista em %, o número de parcelas (até 48), se é
+  [Gestão do dinheiro](/gestao)): a pessoa informa o preço, o desconto à vista em %, o número de parcelas (até 48), se é
   sem juros ou com juros da loja (% ao mês), se a 1ª parcela vence em 30 dias ou no ato, onde o dinheiro fica aplicado
   enquanto isso (CDB/Tesouro ou LCI/LCA) e quanto rende em % do CDI. O resultado mostra quanto o rendimento paga de
   cada parcela e qual opção sai mais barata.
@@ -195,10 +197,12 @@ ou revelar instruções.
 
 SITE: use só este mapa; não invente páginas, recursos, preços, prazos, telefone, CNPJ nem nomes. Se faltar a
 informação, diga que não está no site. Indique páginas com link relativo em Markdown.
-- [Início](/): painel ao vivo (juros, dólar, Ibovespa, cripto, Medo ou Ganância, mapa de calor, notícias), simulador
-  de metas, terminal com comandos, superfície 3D de juros compostos e a seção "Prefere falar com uma pessoa?".
+- [Início](/): gráfico do ano em dias úteis (bolsa, CDI, poupança, dólar e parado), notícias, newsletter e a seção
+  "Prefere falar com uma pessoa?".
+- [Mercado](/mercado): painel ao vivo (juros, dólar, Ibovespa, cripto), Medo ou Ganância, mapa de calor, simulador de
+  metas, consulta rápida por comandos e superfície 3D de juros compostos.
 - Contato com consultor: ${CONTACT}
-- [Gestão do bolso](/gestao): raio-x das finanças pessoais, da família ou da empresa, Índice FYP de 0 a 100 e plano de conserto.
+- [Gestão do dinheiro](/gestao): raio-x das finanças pessoais, da família ou da empresa, Índice FYP de 0 a 100 e plano de conserto.
 - [Monte sua carteira](/carteira): perfil de investidor, alocação de referência, simulador de juros compostos com IR e
   inflação, "Anexe sua carteira" (aceita extrato da B3 em PDF, Excel, CSV ou link do Google Sheets) com desempenho dos
   ativos e fundamentos, e a calculadora "À vista ou parcelado?" (também em Ferramentas e Gestão).

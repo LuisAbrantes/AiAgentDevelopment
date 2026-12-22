@@ -26,11 +26,11 @@ export function InvestRace({ cdi, ipca, poup, ipcaPlus }: { cdi: number; ipca: n
   const raf = useRef(0);
 
   const lanes: Lane[] = useMemo(() => [
-    { id: "cdb", name: `CDB ${cdbPct}% do CDI`, note: "IR regressivo", annual: cdiPctAnnual(cdi, cdbPct / 100), taxed: true, color: "var(--accent)" },
-    { id: "lci", name: `LCI/LCA ${lciPct}% do CDI`, note: "emitida até 31/12/2026 · isenta de IR", annual: cdiPctAnnual(cdi, lciPct / 100), taxed: false, color: "var(--good)" },
-    { id: "lci27", name: `LCI/LCA ${lciPct}% do CDI · emitida em 2027`, note: "IR de 5% (Lei 15.588/2026)", annual: cdiPctAnnual(cdi, lciPct / 100), taxed: false, fixed: IR5, color: "#5eead4" },
-    ...(ipcaPlus ? [{ id: "ipca", name: `${ipcaPlus.name} · IPCA + ${p2(ipcaPlus.rate)}%`, note: `IPCA de ${p2(ipca)}% constante · IR`, annual: ((1 + ipcaPlus.rate / 100) * (1 + ipca / 100) - 1) * 100, taxed: true, color: "#a78bfa" }] : []),
-    ...(poup != null ? [{ id: "poup", name: "Poupança", note: "isenta de IR", annual: poup, taxed: false, color: "#f2b84b" }] : []),
+    { id: "cdb", name: `CDB ${cdbPct}% do CDI`, note: "IR regressivo", annual: cdiPctAnnual(cdi, cdbPct / 100), taxed: true, color: "var(--viz-1)" },
+    { id: "lci", name: `LCI/LCA ${lciPct}% do CDI`, note: "emitida até 31/12/2026 · isenta de IR", annual: cdiPctAnnual(cdi, lciPct / 100), taxed: false, color: "var(--viz-2)" },
+    { id: "lci27", name: `LCI/LCA ${lciPct}% do CDI · emitida em 2027`, note: "IR de 5% (Lei 15.588/2026)", annual: cdiPctAnnual(cdi, lciPct / 100), taxed: false, fixed: IR5, color: "var(--viz-4)" },
+    ...(ipcaPlus ? [{ id: "ipca", name: `${ipcaPlus.name} · IPCA + ${p2(ipcaPlus.rate)}%`, note: `IPCA de ${p2(ipca)}% constante · IR`, annual: ((1 + ipcaPlus.rate / 100) * (1 + ipca / 100) - 1) * 100, taxed: true, color: "var(--viz-5)" }] : []),
+    ...(poup != null ? [{ id: "poup", name: "Poupança", note: "isenta de IR", annual: poup, taxed: false, color: "var(--viz-3)" }] : []),
   ], [cdi, ipca, poup, ipcaPlus, cdbPct, lciPct]);
 
   const res = useMemo(() => {

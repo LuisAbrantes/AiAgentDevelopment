@@ -17,7 +17,7 @@ const MODES: Array<{ id: Mode; label: string; hint: string }> = [
   { id: "familia", label: "Família", hint: "A casa toda" },
   { id: "empresa", label: "Empresa", hint: "MEI ou PME" },
 ];
-const NAMES: Record<Mode, string> = { pessoal: "Meu bolso", familia: "Bolso da família", empresa: "Minha empresa" };
+const NAMES: Record<Mode, string> = { pessoal: "Meu dinheiro", familia: "Dinheiro da família", empresa: "Minha empresa" };
 type Space = { id?: string; name: string; data: WorkspaceData; savedAt: number };
 type Store = { v: 1; mode: Mode; spaces: Partial<Record<Mode, Space>> };
 type Sync = "local" | "saving" | "cloud" | "error" | "offline";
@@ -25,7 +25,7 @@ type Sync = "local" | "saving" | "cloud" | "error" | "offline";
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const R$ = (v: number) => (Number.isFinite(v) ? brl.format(v) : "—");
 const P = (v: number) => (Number.isFinite(v) ? `${Math.round(v * 100)}%` : "—");
-const TONE: Record<Diagnosis["grade"], string> = { crítico: "var(--bad)", atenção: "#f5a524", estável: "var(--accent-2)", saudável: "var(--good)", blindado: "var(--good)" };
+const TONE: Record<Diagnosis["grade"], string> = { crítico: "var(--bad)", atenção: "var(--warn)", estável: "var(--accent-2)", saudável: "var(--good)", blindado: "var(--good)" };
 
 function blank(mode: Mode): WorkspaceData {
   const d = emptyData(mode);
@@ -196,10 +196,10 @@ function SyncBadge({ sync, userId, savedAt, hasSb }: { sync: Sync; userId: strin
 }
 
 function Start({ mode, onPick }: { mode: Mode; onPick: (k: "exemplo" | "zero") => void }) {
-  const what = mode === "empresa" ? "da sua empresa" : mode === "familia" ? "da sua família" : "do seu bolso";
+  const what = mode === "empresa" ? "da sua empresa" : mode === "familia" ? "da sua família" : "do seu dinheiro";
   return (
     <div className="card gx-start">
-      <h2>Vamos montar o raio-x {what}</h2>
+      <h2>Vamos montar o raio‑x {what}</h2>
       <p className="dim">Comece com um exemplo pronto para ver como funciona e troque pelos seus números, ou comece do zero. Os dados ficam no seu navegador e, se você entrar, na sua conta.</p>
       <div className="btn-row">
         <button type="button" className="btn btn-primary" onClick={() => onPick("exemplo")}>Começar com um exemplo</button>
@@ -232,7 +232,7 @@ function Workspace({ mode, data, onChange, onReset }: {
 
       <aside className="gx-side" aria-label="Diagnóstico">
         <div className="card gx-score">
-          <span className="eyebrow">Índice <abbr title="Fix your pocket">FYP</abbr></span>
+          <h3 className="g-indice">Índice <abbr title="Fix your pocket">FYP</abbr></h3>
           {empty ? (
             <p className="dim gx-empty">Preencha {mode === "empresa" ? "o faturamento" : "a renda"} para calcular o índice.</p>
           ) : (
@@ -295,7 +295,7 @@ function Plan({ actions, picked, onToggle, onApply }: { actions: Action[]; picke
           const on = picked.includes(a.id);
           return (
             <li key={a.id} className={on ? "is-on" : ""}>
-              <span className="gx-step" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
+              <span className="gx-step" aria-hidden>{i + 1}</span>
               <div>
                 <strong className="gx-act">{a.title}</strong>
                 <p className="dim">{a.detail}</p>
@@ -620,7 +620,7 @@ function Ratios({ mode, data, dx }: { mode: Mode; data: WorkspaceData; dx: Diagn
   }
   return (
     <details className="card gx-ratios" open>
-      <summary><span className="eyebrow">Painel técnico</span> Indicadores financeiros</summary>
+      <summary>Indicadores financeiros em detalhe</summary>
       <dl>
         {rows.map((r) => (
           <div key={r.k} className={`gx-ratio is-${r.tone}`}>

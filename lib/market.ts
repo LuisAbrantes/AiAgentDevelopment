@@ -790,6 +790,33 @@ export async function getDailyCloses(ticker: string): Promise<{ closes: Array<{ 
 }
 
 /* ------------------------------------------------------------------ */
+/* Séries diárias do último ano, para "o ano em dias úteis" (lib/ano.ts) */
+/* ------------------------------------------------------------------ */
+
+const isoDeBr = (br: string) => br.split("/").reverse().join("-");
+
+/**
+ * CDI ao dia (SGS 12), IPCA do mês (SGS 433), poupança por período (SGS 195), dólar comercial (SGS 1) e Ibovespa (Yahoo).
+ * Cada série que falhar volta `null`; quem usa decide como mostrar "indisponível".
+ */
+export async function getAnoSeries() {
+  const end = new Date(), start = new Date(end.getTime() - 430 * 864e5);
+  const sgs = async (code: number, revalidateSeconds: number) =>
+    (await getJson(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${code}/dados?formato=json&dataInicial=${fmtBrDate(start)}&dataFinal=${fmtBrDate(end)}`, revalidateSeconds)) as SgsPoint[];
+  const mapa = (pts: SgsPoint[], chave: (iso: string) => string = (iso) => iso) =>
+    new Map(pts.map((p) => [chave(isoDeBr(p.data)), Number(p.valor.replace(",", "."))] as const).filter(([, v]) => Number.isFinite(v)));
+  const seguro = <T,>(p: Promise<T>) => p.catch(() => null);
+  const [cdi, ipca, poupanca, dolar, bolsa] = await Promise.all([
+    seguro(sgs(12, 60 * 60).then((p) => mapa(p))),
+    seguro(sgs(433, 6 * 60 * 60).then((p) => mapa(p, (iso) => iso.slice(0, 7)))),
+    seguro(sgs(195, 6 * 60 * 60).then((p) => mapa(p))),
+    seguro(sgs(1, 60 * 60).then((p) => [...mapa(p)].map(([dia, v]) => ({ dia, v })))),
+    seguro(yahooDaily("^BVSP", "2y", 250).then(({ data }) => data.map((k) => ({ dia: new Date(k.t).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }), v: k.c })))),
+  ]);
+  return { cdi: cdi?.size ? cdi : null, ipca: ipca?.size ? ipca : null, poupanca: poupanca?.size ? poupanca : null, dolar: dolar?.length ? dolar : null, bolsa, fetchedAt: new Date().toISOString() };
+}
+
+/* ------------------------------------------------------------------ */
 /* Histórico mensal de Selic meta e IPCA 12 meses (BCB, SGS 432 e 13522) */
 /* ------------------------------------------------------------------ */
 

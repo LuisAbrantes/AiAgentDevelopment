@@ -4,11 +4,11 @@ import { fmtNum } from "@/lib/format";
 import { fmtTape, type LiveSnapshot } from "@/lib/live-types";
 import { useLive } from "./useLive";
 
-/** Trilho da faixa de cotações, sincronizado com as fontes a cada 15 s; o valor pisca na cor do movimento. */
+/** Lista de cotações, sincronizado com as fontes a cada 15 s; o valor pisca na cor do movimento. */
 export function LiveTape({ initial }: { initial: LiveSnapshot }) {
   const { snap, moves, rev } = useLive(initial);
-  const row = (hidden: boolean) => (
-    <ul className="tape-row" aria-hidden={hidden || undefined}>
+  return (
+    <ul className="cotacoes-lista">
       {snap.tape.map((it) => {
         const mv = moves[it.k];
         return (
@@ -24,11 +24,5 @@ export function LiveTape({ initial }: { initial: LiveSnapshot }) {
         );
       })}
     </ul>
-  );
-  return (
-    <div className="tape-track">
-      {row(false)}
-      {row(true)}
-    </div>
   );
 }

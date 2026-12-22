@@ -509,7 +509,7 @@ function PrefsTab({ supabase, user, profile, extended, onProfile }: {
       {extended && (
         <div className="acc-block">
           <h2 className="h3">Modo de gestão padrão</h2>
-          <p className="dim">Qual bolso você quer ver primeiro ao abrir a gestão?</p>
+          <p className="dim">Qual painel você quer ver primeiro ao abrir a gestão?</p>
           <div className="acc-modes" role="radiogroup" aria-label="Modo de gestão padrão">
             {MODES.map((m) => (
               <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} className="acc-mode" onClick={() => save({ default_mode: m.id }, `Modo ${m.label} definido como padrão.`)}>

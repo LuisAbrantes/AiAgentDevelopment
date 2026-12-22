@@ -18,7 +18,6 @@ export default async function CancelarPage({ searchParams }: { searchParams: Pro
     <section className="section">
       <div className="container">
         <div className="cta">
-          <span className="eyebrow">Monixing Daily</span>
           <h1>Cancelar inscrição</h1>
           <p className="lead" style={{ marginBottom: 24 }}>
             {email ? "Confirme abaixo. O e-mail é removido da lista na hora." : "Escolha uma das formas abaixo. O e-mail é removido da lista na hora."}

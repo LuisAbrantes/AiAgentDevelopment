@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Markdown } from "./Markdown";
 import { IconFerramenta } from "./brand/Icons";
+import { Simbolo } from "./marca/Simbolo";
+import { PERGUNTA_KEY } from "./inicio/PerguntaForm";
 
 type ChatMessage = { role: "user" | "assistant"; content: string; tools?: string[]; error?: boolean };
 type Conversation = { id: string; title: string; updatedAt: number; messages: ChatMessage[] };
@@ -190,6 +192,19 @@ export function Chat({ compact = false }: { compact?: boolean }) {
     }
   }
 
+  // Pergunta escrita na página inicial: envia uma vez, numa conversa nova
+  const abriu = useRef(false);
+  useEffect(() => {
+    if (compact || !loaded || abriu.current) return;
+    abriu.current = true;
+    let q: string | null = null;
+    try { q = sessionStorage.getItem(PERGUNTA_KEY); sessionStorage.removeItem(PERGUNTA_KEY); } catch {}
+    if (!q) return;
+    newChat();
+    void send(q, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, compact]);
+
   /** Reenvia a última pergunta depois de um erro (tira a pergunta e o erro da tela antes). */
   function retry() {
     const lastUser = messages.map((m) => m.role).lastIndexOf("user");
@@ -257,7 +272,7 @@ export function Chat({ compact = false }: { compact?: boolean }) {
                     </>
                   ) : <Markdown>{m.content}</Markdown>
                 ) : (
-                  <span className="typing" aria-label="FinAgent está pensando"><span /><span /><span /></span>
+                  <span className="pensando"><Simbolo tamanho={26} pensando titulo="FinAgent está pensando" /></span>
                 )}
               </>
             )}
@@ -280,7 +295,7 @@ export function Chat({ compact = false }: { compact?: boolean }) {
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); }
           }}
-          placeholder="Pergunte sobre investimentos..."
+          placeholder="Sua dúvida"
           maxLength={4000}
           rows={1}
         />
