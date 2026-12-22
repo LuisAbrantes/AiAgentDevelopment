@@ -5,9 +5,9 @@ import type { Gauge, Zone } from "@/lib/sentiment";
 
 export type TerminalItem = { key: "b3" | "eua" | "cripto"; code: string; name: string; g: Gauge | null; source: string };
 
-const ZONE_COLOR: Record<Zone, string> = { "medo extremo": "#ff5d5d", medo: "#f5a524", neutro: "#b7c4d6", "ganância": "#4ecf9a", "ganância extrema": "#10d98a" };
+const ZONE_COLOR: Record<Zone, string> = { "medo extremo": "var(--bad)", medo: "var(--viz-2)", neutro: "var(--text-dim)", "ganância": "var(--viz-6)", "ganância extrema": "var(--good)" };
 const zoneOf = (s: number): Zone => (s < 25 ? "medo extremo" : s < 45 ? "medo" : s <= 55 ? "neutro" : s <= 75 ? "ganância" : "ganância extrema");
-const MARKET_COLOR: Record<TerminalItem["key"], string> = { b3: "#38bdf8", eua: "#b49cff", cripto: "#e8eef7" };
+const MARKET_COLOR: Record<TerminalItem["key"], string> = { b3: "var(--viz-1)", eua: "var(--viz-3)", cripto: "var(--viz-2)" };
 const fmtWhen = (iso: string) => new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 const fmtDay = (t: number) => new Date(t).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "2-digit" });
 
@@ -100,7 +100,7 @@ export function SentimentTerminal({ items }: { items: TerminalItem[] }) {
   return (
     <div className={`st${armed ? " is-armed" : ""}`} ref={root}>
       <div className="st-bar">
-        <span className="st-tag"><i aria-hidden /> SENTIMENTO · 3 MERCADOS</span>
+        <span className="st-tag">Sentimento em três mercados</span>
         {latest && <span className="st-time">atualizado {fmtWhen(latest)}</span>}
       </div>
 

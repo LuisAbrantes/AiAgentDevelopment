@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { RADAR } from "@/content/radar";
-import { Seta } from "@/components/brand/Icons";
 import { fmtBRL, fmtDateTime, fmtNum, fmtPct } from "@/lib/format";
 import { getCryptoSparks, getDollarSeries, getListedAssets, getMacroIndicators, getPoupanca, getSpotDollar } from "@/lib/market";
 import { getTesouroBonds, tesouroSource } from "@/lib/tesouro";
@@ -42,13 +41,13 @@ function Gauge({ value }: { value: number }) {
     <svg className="gauge" viewBox="0 0 180 100" aria-hidden>
       <defs>
         <linearGradient id="gauge-g" x1="0" x2="1">
-          <stop offset="0" stopColor="#0ea5e9" />
-          <stop offset="1" stopColor="#7dd3fc" />
+          <stop offset="0" stopColor="var(--viz-1)" />
+          <stop offset="1" stopColor="var(--viz-1)" />
         </linearGradient>
       </defs>
-      <path d={`M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none" stroke="rgba(159,176,201,0.16)" strokeWidth="12" strokeLinecap="round" />
+      <path d={`M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none" stroke="var(--tint)" strokeWidth="12" strokeLinecap="round" />
       <path className="draw" pathLength={1} d={`M${cx - r} ${cy} A${r} ${r} 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}`} fill="none" stroke="url(#gauge-g)" strokeWidth="12" strokeLinecap="round" />
-      <circle className="gauge-knob" cx={x} cy={y} r="7" fill="#e6fbff" stroke="#0ea5e9" strokeWidth="3" />
+      <circle className="gauge-knob" cx={x} cy={y} r="7" fill="var(--surface)" stroke="var(--linha)" strokeWidth="3" />
       {[0, 3, 6, 9, 12].map((v) => {
         const aa = Math.PI * (1 - v / max);
         return <text key={v} x={cx + (r - 22) * Math.cos(aa)} y={cy - (r - 22) * Math.sin(aa) + 4} textAnchor="middle" className="gauge-tick">{v}%</text>;
@@ -228,7 +227,7 @@ export async function MarketDashboard() {
               ))}
             </ul>
             <p className="dim">Maior taxa de compra de cada tipo. Taxa alta não é recomendação: títulos longos oscilam até o vencimento.{" "}
-              <Link href="/investimentos#renda-fixa">Comparar todos <Seta /></Link></p>
+              <Link href="/investimentos#renda-fixa">Comparar todos</Link></p>
           </>
         )}
       </Widget>

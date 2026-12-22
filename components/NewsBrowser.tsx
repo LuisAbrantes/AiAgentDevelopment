@@ -38,7 +38,7 @@ export function NewsCard({ n, featured = false }: { n: NewsItem; featured?: bool
         <span className={`news-source src-${n.source === "InfoMoney" ? "im" : n.source === "Bloomberg Línea" ? "bl" : "gn"}`}>
           {n.source === "Google News" ? n.publisher : n.source}
         </span>
-        <span className="dim">{n.topic} · <TimeAgo iso={n.publishedAt} /></span>
+        <span className="dim">{n.topic}, <TimeAgo iso={n.publishedAt} /></span>
       </div>
       <h3 className="news-title">{n.title}</h3>
       {n.summary && <p className="muted news-summary">{n.summary}</p>}

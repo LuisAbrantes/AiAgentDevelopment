@@ -68,7 +68,7 @@ export function YieldCurve({ bonds }: { bonds: TesouroBond[] }) {
         })}
       </svg>
       <ul className="yc-stats">
-        {pre && <li><span className="dim">Prefixado</span><strong>{f2(pre[0].rate)}% → {f2(pre.at(-1)!.rate)}%</strong></li>}
+        {pre && <li><span className="dim">Prefixado</span><strong>{f2(pre[0].rate)}% a {f2(pre.at(-1)!.rate)}%</strong></li>}
         {ipca && <li><span className="dim">IPCA+ real</span><strong>{f2(Math.min(...ipca.map((p) => p.rate)))}% a {f2(Math.max(...ipca.map((p) => p.rate)))}%</strong></li>}
         {implied && <li><span className="dim">Inflação implícita até {implied.year}</span><strong>≈ {f2(implied.v)}% a.a.</strong></li>}
       </ul>

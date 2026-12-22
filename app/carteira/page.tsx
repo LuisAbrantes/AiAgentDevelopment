@@ -6,7 +6,7 @@ import { WalletStudio } from "@/components/wallet/WalletStudio";
 import { getTesouroBonds } from "@/lib/tesouro";
 import { FALLBACK_RATES } from "@/lib/finance";
 import { getMacroIndicators } from "@/lib/market";
-import { PageFx } from "@/components/fx/PageFx";
+import { Retalho } from "@/components/brand/Retalho";
 
 export const revalidate = 120;
 
@@ -33,9 +33,8 @@ export default async function CarteiraPage() {
   return (
     <>
       <section className="page-head fx-head">
-        <PageFx variant="curve3d" />
+        <Retalho nome="carteira" priority />
         <div className="container">
-          <span className="eyebrow">Planejamento</span>
           <h1>Monte sua carteira</h1>
           <p className="lead">
             Uma boa carteira começa pelo perfil: prazo, objetivo e o quanto você aguenta ver o patrimônio oscilar.
@@ -48,7 +47,6 @@ export default async function CarteiraPage() {
       </section>
       <section className="section-tight" id="anexar" aria-labelledby="anexar-t">
         <div className="container">
-          <span className="eyebrow">Carteira real</span>
           <h2 id="anexar-t">Anexe sua carteira e veja o raio-X</h2>
           <p className="muted" style={{ maxWidth: 820 }}>
             Envie o extrato da B3 ou da corretora, escreva seus investimentos ou adicione um a um. Calculamos a alocação, o <strong>Índice FYP de aderência</strong> ao seu perfil,
@@ -59,7 +57,6 @@ export default async function CarteiraPage() {
       </section>
       <section className="section-tight" aria-labelledby="compras-t">
         <div className="container">
-          <span className="eyebrow">Carteira no dia a dia</span>
           <h2 id="compras-t">À vista ou parcelado, com o dinheiro rendendo</h2>
           <p className="muted" style={{ maxWidth: 760 }}>
             Sua reserva aplicada pode pagar parte das compras. Compare o desconto à vista com o rendimento que o dinheiro teria até a última parcela.
@@ -69,7 +66,6 @@ export default async function CarteiraPage() {
       </section>
       <section className="section">
         <div className="container">
-          <span className="eyebrow">Simulador</span>
           <h2>Juros compostos: quanto seu dinheiro pode virar</h2>
           <p className="muted" style={{ maxWidth: 760 }}>
             Veja a diferença entre valor <strong>bruto</strong> (antes do IR), <strong>líquido</strong> (depois do IR) e{" "}

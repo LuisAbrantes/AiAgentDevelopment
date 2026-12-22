@@ -5,7 +5,7 @@ import { VariableIncomeExplorer } from "@/components/VariableIncomeExplorer";
 import { MarketMap } from "@/components/MarketMap";
 import { getFixedIncomeCatalog } from "@/lib/fixed-income-catalog";
 import { getCryptoMarkets, getListedAssets } from "@/lib/market";
-import { PageFx } from "@/components/fx/PageFx";
+import { Retalho } from "@/components/brand/Retalho";
 
 export const revalidate = 120;
 export const maxDuration = 60;
@@ -24,9 +24,8 @@ export default async function InvestimentosPage() {
   return (
     <>
       <section className="page-head fx-head">
-        <PageFx variant="orbit" />
+        <Retalho nome="investimentos" priority />
         <div className="container">
-          <span className="eyebrow">Produtos de investimento</span>
           <h1>Encontre o investimento certo para o seu objetivo</h1>
           <p className="lead">
             Filtre a renda fixa por indexador (Selic, CDI, IPCA+, prefixado), por produto e por prazo, e compare pelo

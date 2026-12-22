@@ -35,7 +35,7 @@ export function FixedIncomeTool({ cdi, ipca }: Rates) {
         <Field label="Prazo" suffix="dias" value={days} onChange={(v) => setDays(Math.max(1, Math.round(v)))} step={30} min={1} max={3650} />
         <Field label="CDB paga" suffix="% do CDI" value={cdbPct} onChange={setCdb} step={1} />
         <Field label="LCI/LCA paga" suffix="% do CDI" value={lciPct} onChange={setLci} step={1} />
-        <Seg label="Emissão da LCI/LCA" value={emissao} onChange={setEmissao} options={[["2026", "Até 31/12/2026 (isenta)"], ["2027", "A partir de 2027 (IR de 5%)"]]} />
+        <Seg label="Emissão da LCI/LCA" value={emissao} onChange={setEmissao} options={[["2026", "Até 2026 (isenta)"], ["2027", "A partir de 2027 (IR de 5%)"]]} />
         {pro && <>
           <Field label="CDI ao ano" suffix="%" value={cdiIn} onChange={setCdi} step={0.25} />
           <Field label="IPCA projetado" suffix="% a.a." value={ipcaIn} onChange={setIpca} step={0.25} />

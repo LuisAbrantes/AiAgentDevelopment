@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageFx } from "@/components/fx/PageFx";
+import { Retalho } from "@/components/brand/Retalho";
 import { Gestao } from "@/components/gestao/Gestao";
 import { CashVsInstallmentsTool } from "@/components/tools/CashVsInstallments";
 import { getMacroIndicators } from "@/lib/market";
@@ -19,9 +19,8 @@ export default async function GestaoPage() {
   return (
     <>
       <section className="page-head fx-head">
-        <PageFx variant="flow" />
+        <Retalho nome="gestao" priority />
         <div className="container">
-          <span className="eyebrow">Modo de gestão</span>
           <h1>Conserte o seu bolso</h1>
           <p className="lead">
             Escolha o bolso: o seu, o da família ou o da empresa. Digite os números do mês e veja o <strong>Índice FYP</strong> (Fix your pocket), de 0 a 100,
@@ -34,7 +33,6 @@ export default async function GestaoPage() {
       </div>
       <section className="section-tight" aria-labelledby="compras-t">
         <div className="container">
-          <span className="eyebrow">Dívidas · antes de comprar</span>
           <h2 id="compras-t">Vai comprar algo? Veja se compensa parcelar</h2>
           <p className="muted" style={{ maxWidth: 760 }}>
             Parcela também é dívida. Se você já tem o dinheiro, compare o desconto à vista com o que esse dinheiro renderia aplicado até a última parcela.

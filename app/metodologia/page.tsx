@@ -46,7 +46,6 @@ export default async function MetodologiaPage() {
     <>
       <section className="page-head">
         <div className="container">
-          <span className="eyebrow">Transparência</span>
           <h1>Fontes de dados e metodologia</h1>
           <p className="lead">Cada número da Monixing vem de uma fonte identificada ou de uma conta documentada aqui. Quando uma fonte cai, o site avisa; nunca troca o dado por um número inventado.</p>
           <p className="dim">Agora: Selic {ref(macro?.selic)} · CDI {ref(macro?.cdi)} · IPCA 12 meses {ref(macro?.ipca12m)} · Banco Central</p>

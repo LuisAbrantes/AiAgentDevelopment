@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { MarketStream } from "@/components/tools/MarketStream";
+import { Retalho } from "@/components/brand/Retalho";
 import { ToolsBoard } from "@/components/tools/ToolsBoard";
 import { FALLBACK_RATES } from "@/lib/finance";
-import { getIbovDaily, getMacroIndicators } from "@/lib/market";
+import { getMacroIndicators } from "@/lib/market";
 import { getTesouroBonds, tesouroSource } from "@/lib/tesouro";
 
 export const revalidate = 120;
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function FerramentasPage() {
-  const [macro, ibov, td] = await Promise.all([getMacroIndicators(), getIbovDaily(), getTesouroBonds()]);
+  const [macro, td] = await Promise.all([getMacroIndicators(), getTesouroBonds()]);
   const rates = {
     cdi: (macro.cdi.ok ? macro.cdi.data.value : FALLBACK_RATES.cdi) / 100,
     ipca: (macro.ipca12m.ok ? macro.ipca12m.data.value : FALLBACK_RATES.ipca) / 100,
@@ -21,10 +21,9 @@ export default async function FerramentasPage() {
   };
   return (
     <>
-      <section className="page-head tools-head">
-        <MarketStream candles={ibov.ok ? ibov.data : null} />
+      <section className="page-head fx-head">
+        <Retalho nome="ferramentas" priority />
         <div className="container">
-          <span className="eyebrow">Ferramentas</span>
           <h1>Mesa de ferramentas</h1>
           <p className="lead">
             Doze ferramentas de análise usadas por profissionais do mercado, de calculadoras de renda fixa a valuation por DCF, simulação de Monte Carlo e curva de juros do Tesouro ao vivo. No modo <strong>Simples</strong>, poucas perguntas e a resposta em

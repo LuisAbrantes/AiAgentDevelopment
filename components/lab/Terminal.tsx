@@ -200,7 +200,6 @@ export function Terminal({ initial }: { initial: LiveSnapshot }) {
   return (
     <div className="term" ref={box} onClick={() => input.current?.focus({ preventScroll: true })}>
       <div className="term-bar">
-        <span aria-hidden className="term-dots"><i /><i /><i /></span>
         <span className="term-path" aria-hidden>finagent@monixing: ~</span>
         <span className={`term-sync is-${status}`} role="status" aria-live="off">
           <i aria-hidden />

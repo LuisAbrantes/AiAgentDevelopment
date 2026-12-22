@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { IndicatorFolders } from "@/components/IndicatorFolders";
 import { INDICATOR_GROUPS } from "@/content/indicadores";
-import { PageFx } from "@/components/fx/PageFx";
+import { Retalho } from "@/components/brand/Retalho";
 import { FearGreed } from "@/components/sentiment/FearGreed";
 import { CourseLibrary } from "@/components/learn/CourseLibrary";
 import { COURSES } from "@/content/cursos";
@@ -25,9 +25,8 @@ export default async function IndicadoresPage() {
   return (
     <>
       <section className="page-head fx-head">
-        <PageFx variant="graph" />
+        <Retalho nome="estudos" priority />
         <div className="container">
-          <span className="eyebrow">Estudos</span>
           <h1>Aprenda finanças do zero ao avançado</h1>
           <p className="lead">
             {COURSES.length} cursos com {lessons} aulas e uma trilha de {concepts} indicadores, com testes rápidos, progresso salvo no seu
@@ -41,7 +40,6 @@ export default async function IndicadoresPage() {
       </section>
       <section className="section-tight" id="cursos">
         <div className="container">
-          <span className="eyebrow">Cursos</span>
           <h2>Cursos por tema</h2>
           <p className="lead-sm dim">Cada curso tem aulas curtas, pontos-chave, testes e a lista de referências usadas. Comece pelo nível básico se estiver no início.</p>
           <CourseLibrary courses={COURSES} />
@@ -49,7 +47,6 @@ export default async function IndicadoresPage() {
       </section>
       <section className="section-tight" id="trilha">
         <div className="container">
-          <span className="eyebrow">Trilha de indicadores</span>
           <h2>Indicadores em pastas, por nível</h2>
           <p className="lead-sm dim">
             O que cada indicador mede, como calcular e como interpretar. Nenhum indicador sozinho diz se um investimento é bom.
@@ -60,7 +57,6 @@ export default async function IndicadoresPage() {
       </section>
       <section className="section-tight" id="macro">
         <div className="container">
-          <span className="eyebrow">Economia em números</span>
           <h2>Painel macroeconômico</h2>
           <p className="lead-sm dim">Inflação por vários índices, juro da poupança, atividade e emprego, com a data de cada dado e as projeções do mercado no Boletim Focus.</p>
           <MacroPanel data={macro} />
@@ -68,7 +64,6 @@ export default async function IndicadoresPage() {
       </section>
       <section className="section-tight" id="termometro">
         <div className="container">
-          <span className="eyebrow">Sentimento do mercado</span>
           <h2>Índices de medo e ganância</h2>
           <p className="lead-sm dim">
             De 0 (medo extremo) a 100 (ganância extrema). Medo costuma aparecer em quedas e alta volatilidade; ganância, em altas

@@ -9,8 +9,8 @@ export type SurfaceLine = { key: string; label: string; rate: number; note: stri
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const pct = (v: number) => `${v.toFixed(2).replace(".", ",")}%`;
 const calm = () => document.documentElement.dataset.motion === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches;
-const ACC = "125, 211, 252";
-const MONO = "10px 'JetBrains Mono', monospace";
+const ACC = "62, 116, 201";
+const MONO = "600 12px 'Zalando Sans Variable', sans-serif";
 const YEARS = [5, 10, 20, 30];
 const CYCLE = 9000; // ms por prazo: cresce, mostra o resultado e passa ao próximo
 
@@ -58,11 +58,11 @@ export function RateSurface({ lines, asOf }: { lines: SurfaceLine[]; asOf: strin
       quads.sort((m, n) => n.d - m.d);
       for (const { q, h } of quads) poly(ctx, q, `rgba(${ACC}, ${0.03 + 0.1 * h})`, `rgba(${ACC}, ${0.1 + 0.22 * h})`);
       // eixos e marcas
-      ctx.font = MONO; ctx.fillStyle = "rgba(159, 176, 201, 0.85)"; ctx.textAlign = "center";
-      for (let t = 0; t <= Y; t += Y > 20 ? 10 : 5) { const p = proj([X(t), 0, Z(rMax) + 0.25], cam); ctx.fillText(`${t}a`, p[0], p[1] + 12); }
-      for (const r of [0, Math.round(rMax / 2), Math.floor(rMax)]) { const p = proj([X(Y) + 0.3, 0, Z(r)], cam); ctx.fillText(`${r}%`, p[0] + 8, p[1] + 4); }
-      const ax = proj([0, 0, Z(rMax) + 0.65], cam), az = proj([X(Y) + 0.85, 0, 0], cam);
-      ctx.fillText("anos →", ax[0], ax[1] + 12); ctx.fillText("taxa a.a. →", az[0], az[1]);
+      ctx.font = MONO; ctx.fillStyle = "rgb(92, 64, 73)"; ctx.textAlign = "center";
+      for (let t = 0; t <= Y; t += Y > 20 ? 10 : 5) { const p = proj([X(t), 0, Z(rMax) + 0.25], cam); ctx.textAlign = t === Y ? "right" : "center"; ctx.fillText(t === Y ? `${t} anos` : String(t), p[0] + (t === Y ? 6 : 0), p[1] + 16); }
+      ctx.textAlign = "left";
+      for (const r of [0, Math.round(rMax / 2), Math.floor(rMax)]) { const p = proj([X(Y) + 0.3, 0, Z(r)], cam); ctx.fillText(`${r}%`, Math.min(p[0] + 2, ctx.canvas.clientWidth - 30), p[1] - 1); }
+      ctx.textAlign = "center";
       // linhas dos produtos, com as taxas de hoje
       // Ciclo automático: as linhas crescem do ano 0 até o prazo, param no resultado e recomeçam
       const ph = v.t < 0 ? 1 : (v.t % CYCLE) / CYCLE, grow = v.t < 0 ? 1 : Math.min(1, ph / 0.45);
@@ -92,7 +92,7 @@ export function RateSurface({ lines, asOf }: { lines: SurfaceLine[]; asOf: strin
         }
         ctx.fillStyle = g.color; ctx.fillText(g.text, g.x + 2, g.y);
       }
-      ctx.textAlign = "left"; ctx.fillStyle = "rgba(125, 211, 252, 0.85)";
+      ctx.textAlign = "left"; ctx.fillStyle = "rgb(92, 64, 73)";
       ctx.fillText(`ano ${tEnd.toFixed(1).replace(".", ",")} de ${Y}`, 14, 20);
     };
     const loop = (now: number) => {

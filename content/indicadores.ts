@@ -39,7 +39,7 @@ export type IndicatorGroup = { id: string; title: string; intro: string; color: 
 export const INDICATOR_GROUPS: IndicatorGroup[] = [
   {
     id: "primeiros-passos",
-    color: "#2dd4bf",
+    color: "#1f7a4a",
     icon: "seed",
     title: "Primeiros passos",
     intro: "Comece aqui: como o dinheiro cresce, o que corrói o seu poder de compra e o que vem antes de investir.",
@@ -146,7 +146,7 @@ export const INDICATOR_GROUPS: IndicatorGroup[] = [
   },
   {
     id: "juros",
-    color: "#38bdf8",
+    color: "#2f5fb3",
     icon: "percent",
     title: "Juros e inflação",
     intro: "A base de tudo: quanto o dinheiro rende com risco baixo (títulos públicos) e quanto ele perde de poder de compra.",
@@ -272,7 +272,7 @@ export const INDICATOR_GROUPS: IndicatorGroup[] = [
   },
   {
     id: "renda-fixa",
-    color: "#22d3ee",
+    color: "#3e74c9",
     icon: "shield",
     title: "Renda fixa",
     intro: "Títulos em que você empresta dinheiro e sabe a regra de remuneração no momento da compra.",
@@ -379,7 +379,7 @@ export const INDICATOR_GROUPS: IndicatorGroup[] = [
   },
   {
     id: "acoes",
-    color: "#4ade80",
+    color: "#1f7a4a",
     icon: "candles",
     title: "Ações",
     intro: "Do que é uma ação até valuation, rentabilidade e endividamento. Nenhum indicador isolado diz se uma ação é boa.",
@@ -539,7 +539,7 @@ export const INDICATOR_GROUPS: IndicatorGroup[] = [
   },
   {
     id: "fiis",
-    color: "#f59e0b",
+    color: "#a87600",
     icon: "building",
     title: "Fundos imobiliários (FIIs)",
     intro: "FIIs distribuem renda mensal, isenta de IR para pessoa física quando o fundo e o cotista cumprem as regras. Os indicadores separam renda sustentável de armadilhas.",
@@ -612,7 +612,7 @@ export const INDICATOR_GROUPS: IndicatorGroup[] = [
   },
   {
     id: "cripto",
-    color: "#a78bfa",
+    color: "#7a1b36",
     icon: "coin",
     title: "Criptoativos",
     intro: "Ativos de altíssima volatilidade. Se fizerem parte da carteira, devem ter peso pequeno e custódia segura.",
@@ -676,7 +676,7 @@ export const INDICATOR_GROUPS: IndicatorGroup[] = [
   },
   {
     id: "economia",
-    color: "#60a5fa",
+    color: "#3e74c9",
     icon: "globe",
     title: "Câmbio e economia",
     intro: "Dólar, crescimento e risco do país: o pano de fundo que mexe com juros, bolsa e o seu bolso.",
@@ -732,7 +732,7 @@ export const INDICATOR_GROUPS: IndicatorGroup[] = [
   },
   {
     id: "carteira",
-    color: "#f472b6",
+    color: "#c04a74",
     icon: "target",
     title: "Risco e carteira",
     intro: "Indicadores para avaliar a carteira como um todo, e não cada ativo isoladamente.",

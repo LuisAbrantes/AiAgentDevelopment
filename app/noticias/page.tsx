@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { NewsBrowser, NewsCard } from "@/components/NewsBrowser";
 import { fmtDateTime } from "@/lib/format";
 import { getNews, pickHeadlines } from "@/lib/news";
-import { PageFx } from "@/components/fx/PageFx";
+import { Retalho } from "@/components/brand/Retalho";
 
 export const revalidate = 120;
 
@@ -19,9 +19,8 @@ export default async function NoticiasPage() {
   return (
     <>
       <section className="page-head fx-head">
-        <PageFx variant="city" />
+        <Retalho nome="noticias" priority />
         <div className="container">
-          <span className="eyebrow">Notícias</span>
           <h1>O que está mexendo com o mercado</h1>
           <p className="lead">
             As principais manchetes de economia e investimentos do InfoMoney, da Bloomberg Línea e do Google News,

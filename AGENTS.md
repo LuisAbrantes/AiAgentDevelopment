@@ -94,6 +94,7 @@ mexer em `lib/`.
 | `docs/REGRAS_TRIBUTARIAS.md` | Conferir ou alterar IR, IOF e isenções |
 | `docs/TESTES_FINANCEIROS.md` | Ver o que cada teste financeiro cobre |
 | `docs/AUDITORIA_FINANCEIRA.md` | Histórico da auditoria de 16/12/2026 |
+| `docs/MARCA.md` | Mexer em símbolo, cores, tipografia, textos ou renders da marca |
 | `docs/PENDENCIAS.md` | O que falta fazer e o que depende de credencial ou de advogado |
 | `docs/ONBOARDING_AGENTES.md` | Configurar um agente para Vercel e Supabase (prompts, CLI, skills, MCP) |
 | `supabase/README.md` | Configurar banco, login com Google e Apple |

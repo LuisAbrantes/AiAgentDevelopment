@@ -26,7 +26,9 @@ de sessão do Supabase em `/conta`, `/gestao`, `/entrar`, `/auth` e `/api/conta`
 
 | Rota | O que mostra | Módulos de `lib/` | Cache |
 |---|---|---|---|
-| `/` | Página inicial: painel de mercado, pulso, aulas, laboratório, medo e ganância, mapa do mercado | `news` e seções que buscam dados por conta própria | 30 s |
+| `/` | Página inicial: inflação sobre o dinheiro parado, exemplo de conta do FinAgent, aporte mensal, aviso da Lei 15.588/2026, índice do site, notícias e newsletter | `market`, `news`, `finance` | 30 s |
+| `/mercado` | Painel ao vivo, medo e ganância, pulso do mercado, mapa da B3 (antes ficavam na página inicial) | seções que buscam dados por conta própria | 30 s |
+| `/laboratorio` | Corrida de investimentos, inflação, Selic, superfície 3D, terminal e metas (antes na página inicial) | seções que buscam dados por conta própria | 30 s |
 | `/carteira` | Questionário de perfil, importação da carteira, juros compostos, à vista × parcelado | `market`, `tesouro`, `finance` | 120 s |
 | `/investimentos` | Exploradores de renda fixa e renda variável, mapa do mercado | `fixed-income-catalog`, `market` | 120 s |
 | `/oportunidades` | "Radar": renda fixa contra o CDI, ações, FIIs e criptos | `market`, `tesouro`, `fundamentals`, `fundamentals-score`, `finance` | 60 s |
@@ -118,8 +120,9 @@ A lista de séries, endpoints e periodicidade de cada fonte está em `docs/FONTE
 ## Como `components/` está organizado
 
 - **Subpastas por área:** `account` (`/conta`), `auth` (`/entrar`), `wallet` (`/carteira`), `gestao` (`/gestao`),
-  `tools` (`/ferramentas`), `home`, `lab`, `pulse` e `learn` (página inicial), `sentiment`, `fx` (fundos animados)
-  e `brand` (logos, faixa de cotações, `useLive`).
+  `tools` (`/ferramentas`), `inicio` (página inicial), `home`, `lab` e `learn` (`/laboratorio`), `pulse` e
+  `sentiment` (`/mercado`), `fx` (projeção 3D em canvas) e `brand` (logos, retalhos, faixa de cotações, `useLive`).
+- **Marca:** símbolo, cores, tipografia e como refazer os renders estão em `docs/MARCA.md`.
 - **Soltos na raiz, por função:** estrutura (`Header`, `Footer`, `CookieNotice`, `RouteTransitions`,
   `ChatWidget`), chat (`Chat`, `Markdown`), mercado (`MarketDashboard`, `MarketMap`, `MarketHeatmap`,
   `NewsBrowser`), investimentos (`FixedIncomeExplorer`, `VariableIncomeExplorer`, `AssetSheet`, `AssetDossier`),
@@ -147,7 +150,7 @@ A lista de séries, endpoints e periodicidade de cada fonte está em `docs/FONTE
    primeiro, brapi só para o que faltar.
 7. **Falha de migração é silenciosa** e a conferência final (como a de `/api/health`) não inclui
    `market_snapshots`.
-8. **Código sem uso:** `components/MacroTiles.tsx`; em `lib/finance.ts`, `presentValue`, `ipcaPlusNominal`,
+8. **Código sem uso:** `components/MacroTiles.tsx`; em `lib/finance.ts`, `ipcaPlusNominal`,
    `dailyRate` e `monthlyToAnnual`; em `lib/ir-isentos.ts`, `ir5Equivalente`; a dependência `@fontsource/inter`.
 9. **Cobertura de testes só na matemática.** 21 dos 41 módulos de `lib/` não têm teste, entre eles o leitor de
    extrato da B3 (`wallet.ts`, `pdf-tables.ts`), as ferramentas do agente e a newsletter. Não há testes de rota.

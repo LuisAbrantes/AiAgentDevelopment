@@ -25,7 +25,7 @@ type Sync = "local" | "saving" | "cloud" | "error" | "offline";
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const R$ = (v: number) => (Number.isFinite(v) ? brl.format(v) : "—");
 const P = (v: number) => (Number.isFinite(v) ? `${Math.round(v * 100)}%` : "—");
-const TONE: Record<Diagnosis["grade"], string> = { crítico: "var(--bad)", atenção: "#f5a524", estável: "var(--accent-2)", saudável: "var(--good)", blindado: "var(--good)" };
+const TONE: Record<Diagnosis["grade"], string> = { crítico: "var(--bad)", atenção: "var(--warn-text)", estável: "var(--accent-2)", saudável: "var(--good)", blindado: "var(--good)" };
 
 function blank(mode: Mode): WorkspaceData {
   const d = emptyData(mode);
@@ -232,7 +232,6 @@ function Workspace({ mode, data, onChange, onReset }: {
 
       <aside className="gx-side" aria-label="Diagnóstico">
         <div className="card gx-score">
-          <span className="eyebrow">Índice <abbr title="Fix your pocket">FYP</abbr></span>
           {empty ? (
             <p className="dim gx-empty">Preencha {mode === "empresa" ? "o faturamento" : "a renda"} para calcular o índice.</p>
           ) : (
@@ -620,7 +619,7 @@ function Ratios({ mode, data, dx }: { mode: Mode; data: WorkspaceData; dx: Diagn
   }
   return (
     <details className="card gx-ratios" open>
-      <summary><span className="eyebrow">Painel técnico</span> Indicadores financeiros</summary>
+      <summary>Indicadores financeiros</summary>
       <dl>
         {rows.map((r) => (
           <div key={r.k} className={`gx-ratio is-${r.tone}`}>

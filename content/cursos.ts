@@ -44,7 +44,7 @@ export const COURSES: Course[] = [
     id: "financas-pessoais",
     title: "Finanças pessoais: do orçamento ao primeiro investimento",
     level: 1,
-    color: "#2dd4bf",
+    color: "#1f7a4a",
     icon: "seed",
     summary: "Organize o orçamento, saia das dívidas caras, monte a reserva e defina objetivos antes de investir.",
     lessons: [
@@ -140,7 +140,7 @@ export const COURSES: Course[] = [
     id: "montar-carteira",
     title: "Como montar uma carteira de investimentos",
     level: 2,
-    color: "#f472b6",
+    color: "#c04a74",
     icon: "target",
     summary: "Perfil, alocação entre classes, diversificação, custos e rebalanceamento, com base na teoria moderna de carteiras.",
     lessons: [
@@ -238,7 +238,7 @@ export const COURSES: Course[] = [
     id: "gestao-risco",
     title: "Como gerir risco",
     level: 3,
-    color: "#fb923c",
+    color: "#c93408",
     icon: "radar",
     summary: "Tipos de risco, como medir, tamanho de posição, eventos extremos, proteção e ciclos de mercado.",
     lessons: [
@@ -347,7 +347,7 @@ export const COURSES: Course[] = [
     id: "economia",
     title: "Economia para investidores",
     level: 1,
-    color: "#60a5fa",
+    color: "#3e74c9",
     icon: "globe",
     summary: "Inflação, juros, câmbio, contas públicas e ciclos: como a economia chega aos preços dos investimentos.",
     lessons: [
@@ -449,7 +449,7 @@ export const COURSES: Course[] = [
     id: "analise-acoes",
     title: "Análise de ações: do balanço ao valuation",
     level: 3,
-    color: "#4ade80",
+    color: "#1f7a4a",
     icon: "candles",
     summary: "Demonstrações financeiras, qualidade do negócio, múltiplos, fluxo de caixa descontado e margem de segurança.",
     lessons: [
@@ -545,7 +545,7 @@ export const COURSES: Course[] = [
     id: "renda-fixa-pratica",
     title: "Renda fixa na prática",
     level: 2,
-    color: "#22d3ee",
+    color: "#3e74c9",
     icon: "shield",
     summary: "Tesouro Direto, CDB, LCI, LCA, crédito privado, marcação a mercado, escada de vencimentos e impostos.",
     lessons: [
@@ -634,7 +634,7 @@ export const COURSES: Course[] = [
     id: "psicologia",
     title: "Psicologia do investidor",
     level: 1,
-    color: "#a78bfa",
+    color: "#7a1b36",
     icon: "brain",
     summary: "Vieses que custam dinheiro e hábitos que protegem: finanças comportamentais aplicadas.",
     lessons: [
@@ -724,7 +724,7 @@ export const COURSES: Course[] = [
     id: "fintech-dados",
     title: "Tecnologia financeira e análise de dados",
     level: 3,
-    color: "#818cf8",
+    color: "#4a0e1f",
     icon: "chip",
     summary: "Pix, Open Finance, tokenização, dados abertos, APIs, backtesting e os limites da IA nas finanças.",
     lessons: [

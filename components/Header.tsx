@@ -1,32 +1,37 @@
 "use client";
 
 import Link from "next/link";
-import { IconMenu } from "./brand/Icons";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { MonixingLogo, type MonixingLogoHandle } from "./brand/MonixingLogo";
-import { supabaseBrowser } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
+import { Marca } from "./brand/MonixingLogo";
 import { Avatar } from "./account/Avatar";
+import { supabaseBrowser } from "@/lib/supabase/client";
 
-const LINKS = [
+const PRINCIPAIS = [
+  { href: "/gestao", label: "Gestão" },
   { href: "/carteira", label: "Carteira" },
   { href: "/investimentos", label: "Investimentos" },
-  { href: "/noticias", label: "Notícias" },
+  { href: "/mercado", label: "Mercado" },
   { href: "/indicadores", label: "Estudos" },
   { href: "/ferramentas", label: "Ferramentas" },
-  { href: "/gestao", label: "Gestão" },
+  { href: "/agente", label: "FinAgent" },
+];
+const MAIS = [
+  { href: "/noticias", label: "Notícias" },
   { href: "/newsletter", label: "Newsletter" },
-  { href: "/agente", label: "FinAgent AI" },
+  { href: "/oportunidades", label: "Radar Monixing" },
+  { href: "/laboratorio", label: "Laboratório" },
+  { href: "/metodologia", label: "Fontes e metodologia" },
 ];
 
 export function Header() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  const logo = useRef<MonixingLogoHandle>(null);
+  const [open, setOpen] = useState(false); // menu do celular
+  const [mais, setMais] = useState(false); // lista "Mais" no computador
+  const maisRef = useRef<HTMLDivElement>(null);
   // Mostra "Minha conta" para quem está logado e "Entrar" para os demais
   const [user, setUser] = useState<User | null>(null);
-  const signedIn = Boolean(user);
   useEffect(() => {
     const sb = supabaseBrowser();
     if (!sb) return;
@@ -34,55 +39,54 @@ export function Header() {
     const { data } = sb.auth.onAuthStateChange((_e, session) => setUser(session?.user ?? null));
     return () => data.subscription.unsubscribe();
   }, []);
-  // Primeira visita da sessão: o logo se materializa em cubinhos e gira uma vez
+
+  useEffect(() => { setOpen(false); setMais(false); }, [pathname]);
   useEffect(() => {
-    let seen = false;
-    try { seen = sessionStorage.getItem("mx-logo-intro") === "1"; sessionStorage.setItem("mx-logo-intro", "1"); } catch {}
-    if (!seen) logo.current?.assemble(true);
-  }, []);
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    if (!open && !mais) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (mais) maisRef.current?.querySelector("button")?.focus();
+      setOpen(false); setMais(false);
+    };
+    const onDown = (e: PointerEvent) => { if (mais && !maisRef.current?.contains(e.target as Node)) setMais(false); };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+    document.addEventListener("pointerdown", onDown);
+    return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onDown); };
+  }, [open, mais]);
+
+  const conta = user ? { href: "/conta", label: "Minha conta" } : { href: "/entrar", label: "Entrar" };
+  const ativo = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const item = (l: { href: string; label: string }) => (
+    <Link key={l.href} href={l.href} aria-current={ativo(l.href) ? "page" : undefined} onClick={() => { setOpen(false); setMais(false); }}>{l.label}</Link>
+  );
+
   return (
-    <header className="header">
-      <div className="container header-inner">
-        <Link href="/" className="brand" onClick={() => setOpen(false)} onMouseEnter={() => logo.current?.spin()}>
-          <MonixingLogo ref={logo} size={44} spinDuration={1.6} />
-          <span className="wordmark">MONIXING</span>
-        </Link>
-        <nav id="nav-principal" className={`nav ${open ? "open" : ""}`} aria-label="Principal">
-          {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className={pathname.startsWith(l.href) ? "active" : ""} aria-current={pathname.startsWith(l.href) ? "page" : undefined} onClick={() => setOpen(false)}>
-              {l.label}
-            </Link>
-          ))}
-          {(() => {
-            const href = signedIn ? "/conta" : "/entrar";
-            const on = pathname.startsWith("/conta") || pathname.startsWith("/entrar");
-            return (
-              <Link href={href} className={`nav-account ${on ? "active" : ""}`} aria-current={on ? "page" : undefined} onClick={() => setOpen(false)}>
-                <svg viewBox="0 0 24 24" aria-hidden width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
-                {signedIn ? "Minha conta" : "Entrar"}
-              </Link>
-            );
-          })()}
+    <header className={`topo${pathname === "/" ? " topo-inicio" : ""}${open ? " is-open" : ""}`}>
+      <div className="container topo-linha">
+        <Link href="/" className="topo-marca" aria-label="Monixing, página inicial" onClick={() => setOpen(false)}><Marca /></Link>
+        <nav className="topo-nav" aria-label="Principal">
+          {PRINCIPAIS.map(item)}
+          <div className="topo-mais" ref={maisRef}>
+            <button type="button" aria-expanded={mais} aria-controls="topo-mais" onClick={() => setMais((v) => !v)}>
+              Mais <svg viewBox="0 0 10 6" width="10" height="6" aria-hidden><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+            </button>
+            <div id="topo-mais" className="topo-lista" hidden={!mais}>{MAIS.map(item)}</div>
+          </div>
         </nav>
-        <div className="header-right">
-          <Link href={signedIn ? "/conta" : "/entrar"} className="header-acc" onClick={() => setOpen(false)}
-            aria-label={signedIn ? "Minha conta" : "Entrar ou criar conta"}>
-            {user ? <Avatar user={user} name={(user.user_metadata?.full_name as string) || user.email || ""} size={26} /> : (
-              <svg viewBox="0 0 24 24" aria-hidden width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
-            )}
-            <span>{signedIn ? "Conta" : "Entrar"}</span>
-          </Link>
-          <button className="nav-toggle" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} aria-controls="nav-principal" onClick={() => setOpen((o) => !o)}>
-            <IconMenu />
-          </button>
-        </div>
+        <Link href={conta.href} className="topo-conta" aria-current={ativo(conta.href) ? "page" : undefined}>
+          {user && <Avatar user={user} name={(user.user_metadata?.full_name as string) || user.email || ""} size={24} />}
+          {conta.label}
+        </Link>
+        <button type="button" className="topo-abre" aria-expanded={open} aria-controls="topo-menu" onClick={() => setOpen((o) => !o)}>
+          {open ? "Fechar" : "Menu"}
+        </button>
       </div>
+      <nav id="topo-menu" className="topo-menu" aria-label="Menu" hidden={!open}>
+        <div className="container">
+          <div className="topo-menu-1">{PRINCIPAIS.map(item)}</div>
+          <div className="topo-menu-2">{MAIS.map(item)}</div>
+        </div>
+      </nav>
     </header>
   );
 }

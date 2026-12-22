@@ -194,7 +194,7 @@ export function MarketHeatmap({ data, title, updatedAt }: { data: HeatmapItem[];
                   height={Math.max(0, t.h - 2)}
                   rx={4}
                   fill={tileFill(t.co.chg)}
-                  stroke={on ? (t.co.chg >= 0 ? GREEN : RED) : "rgba(159, 176, 201, 0.12)"}
+                  stroke={on ? (t.co.chg >= 0 ? GREEN : RED) : "var(--border)"}
                   strokeWidth={pinned ? 2 : on ? 1.5 : 1}
                   strokeDasharray={pinned ? "4 3" : undefined}
                 />

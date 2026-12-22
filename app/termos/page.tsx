@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function TermosPage() {
   return (
-    <LegalPage eyebrow="Termos" title="Termos de Uso">
+    <LegalPage title="Termos de Uso">
       <p>
         Ao usar este site você concorda com estes termos. O site é mantido por {legalValue(LEGAL.razaoSocial)}, CNPJ{" "}
         {legalValue(LEGAL.cnpj)}, com sede em {legalValue(LEGAL.endereco)} (“Monixing”).

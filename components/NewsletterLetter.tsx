@@ -137,7 +137,7 @@ export function NewsletterLetter({
             <small>Para</small>
             {email.split("@")[0]}<wbr />@{email.split("@").slice(1).join("@")}
           </span>
-          <span className="nl-env-from">De: Monixing · Fix your pocket!</span>
+          <span className="nl-env-from">De: Monixing, seu bolso tem conserto</span>
         </div>
         <div className="nl-env-flap" aria-hidden>
           <svg viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -158,12 +158,12 @@ export function NewsletterLetter({
           disabled={phase === "opening"}
           aria-label={`Abrir a carta: inscrição confirmada para ${email}`}
         >
-          <MonixingLogo size={34} variant="mark" />
+          <MonixingLogo size={30} />
         </button>
       </div>
       <p className="nl-env-hint">
         <span className="nl-env-dot" aria-hidden />
-        {phase === "opening" ? "Abrindo a carta…" : <><span className="nl-env-hint-long">Inscrição confirmada · </span>toque no selo para abrir</>}
+        {phase === "opening" ? "Abrindo a carta…" : <><span className="nl-env-hint-long">Inscrição confirmada: </span>toque no selo para abrir</>}
       </p>
     </div>
   );

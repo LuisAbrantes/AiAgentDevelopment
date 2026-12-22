@@ -129,7 +129,7 @@ export function Chat({ compact = false }: { compact?: boolean }) {
   const lastCount = useRef(0);
   useEffect(() => {
     const el = listRef.current;
-    if (!el) return;
+    if (!el || count === 0) return; // conversa vazia: as boas-vindas aparecem do começo
     const smooth = count !== lastCount.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     lastCount.current = count;
     el.scrollTo({ top: el.scrollHeight, behavior: smooth ? "smooth" : "auto" });
@@ -280,7 +280,7 @@ export function Chat({ compact = false }: { compact?: boolean }) {
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); }
           }}
-          placeholder="Pergunte sobre investimentos..."
+          placeholder="Escreva sua pergunta"
           maxLength={4000}
           rows={1}
         />
