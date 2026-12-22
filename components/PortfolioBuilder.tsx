@@ -491,7 +491,7 @@ function Donut({ weights }: { weights: Record<ClassKey, number> }) {
   return (
     <div className="pb-donut">
       <svg viewBox="0 0 180 180" role="img" aria-label={segs.map((s) => `${s.label} ${s.w}%`).join(", ")}>
-        <circle cx="90" cy="90" r={R} fill="none" stroke="rgba(148,163,184,0.12)" strokeWidth="26" />
+        <circle cx="90" cy="90" r={R} fill="none" stroke="rgba(158, 174, 168,0.12)" strokeWidth="26" />
         {segs.map((s) => (
           <circle key={s.key} cx="90" cy="90" r={R} fill="none" stroke={s.color} strokeWidth="26"
             strokeDasharray={`${Math.max(0, s.len - 1.5)} ${C}`} strokeDashoffset={-s.off} transform="rotate(-90 90 90)" />

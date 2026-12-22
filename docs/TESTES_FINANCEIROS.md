@@ -39,3 +39,9 @@ Resultado em 18/12/2026: **59 testes, 59 aprovados, 0 reprovados**.
 - `b3-ticker.test.ts`: código da B3 com dígito na raiz (B3SA3, BDRs, ETFs); formatos recusados; sufixo de balcão; símbolo do Yahoo.
 - `safe-redirect.test.ts`: destino depois do login sempre dentro do site (barra invertida, TAB, quebra de linha e `//`).
 - `migrations.test.ts`: tabelas esperadas existem, toda tabela pública tem RLS, e `/api/health` e `scripts/migrate.mjs` conferem todas. Não é teste financeiro; fica aqui por ser o único registro dos testes.
+
+## Ciclo de 22/12/2026 (8 testes novos)
+
+Resultado em 22/12/2026: **67 testes, 67 aprovados, 0 reprovados**.
+
+- `real-yield.test.ts`: divisão do rendimento em imposto, inflação e ganho real (as três partes somam o bruto, mesma conta de `compoundInterest`, LCI isenta e com IR de 5%, poupança, perda real, fonte indisponível devolve `null`) e raios da moeda proporcionais às fatias.

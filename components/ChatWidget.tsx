@@ -3,15 +3,12 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Chat } from "./Chat";
-import { FinAgentLogo, type FinAgentLogoHandle } from "./brand/FinAgentLogo";
-import { AgentIntro } from "./brand/AgentIntro";
+import { MoedaAgente } from "./brand/MoedaAgente";
 
 export function ChatWidget() {
   const [open, setOpen] = useState(false);
-  const [intro, setIntro] = useState<{ key: number; short: boolean } | null>(null);
   const pathname = usePathname();
   const btnRef = useRef<HTMLButtonElement>(null);
-  const coinRef = useRef<FinAgentLogoHandle>(null);
 
   // Ao abrir, foco no campo de pergunta; Esc fecha e devolve o foco ao botão
   useEffect(() => {
@@ -27,37 +24,22 @@ export function ChatWidget() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  function toggle() {
-    coinRef.current?.analyze();
-    setOpen((o) => {
-      const next = !o;
-      if (next) {
-        // Abertura completa na primeira vez da sessão; depois, a versão curta
-        let seen = false;
-        try { seen = sessionStorage.getItem("mx-agent-intro") === "1"; sessionStorage.setItem("mx-agent-intro", "1"); } catch {}
-        setIntro({ key: Date.now(), short: seen });
-      } else setIntro(null);
-      return next;
-    });
-  }
-
   if (pathname.startsWith("/agente")) return null;
   return (
     <>
       {/* Fica montado para animar a saída e manter a conversa ao fechar e reabrir */}
       <div id="finagent-panel" className="widget-panel" role="dialog" aria-label="FinAgent AI" data-open={open || undefined} inert={!open}>
           <div className="widget-head">
-            <strong className="widget-title"><FinAgentLogo size={26} /> FinAgent AI</strong>
-            <button onClick={() => { setOpen(false); setIntro(null); btnRef.current?.focus(); }} aria-label="Fechar FinAgent AI">×</button>
+            <strong className="widget-title"><MoedaAgente size={26} /> FinAgent AI</strong>
+            <button onClick={() => { setOpen(false); btnRef.current?.focus(); }} aria-label="Fechar FinAgent AI">×</button>
           </div>
           <div className="widget-body">
             <Chat compact />
-            {open && intro && <AgentIntro key={intro.key} short={intro.short} size={110} onDone={() => setIntro(null)} />}
           </div>
       </div>
-      <button ref={btnRef} className="widget-button" onClick={toggle} aria-expanded={open} aria-controls="finagent-panel"
+      <button ref={btnRef} className="widget-button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="finagent-panel"
         aria-label={open ? "Fechar FinAgent AI" : "Abrir FinAgent AI, assistente de educação financeira"}>
-        <FinAgentLogo ref={coinRef} size={64} analyzeDuration={1.5} />
+        <MoedaAgente size={38} />
       </button>
     </>
   );

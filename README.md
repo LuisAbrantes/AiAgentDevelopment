@@ -6,7 +6,8 @@ Site da consultoria financeira **Monixing**, com o agente de IA **FinAgent AI** 
 
 | Página | Conteúdo |
 |---|---|
-| `/` | Apresentação, Selic/CDI/IPCA do dia, serviços, inscrição na newsletter |
+| `/` | A moeda aberta (quanto do rendimento é imposto, inflação e ganho real), comparação de produtos, mercado do dia, newsletter |
+| `/mercado` | Painel ao vivo, medo e ganância, mapa da bolsa, superfície de juros e simuladores |
 | `/carteira` | Questionário de perfil → alocação de referência por classe de ativo, importação da carteira (CSV, Excel ou extrato em PDF da B3), simulador de juros compostos (bruto, líquido e real) e comparação à vista × parcelado |
 | `/investimentos` | Renda fixa com filtros por indexador (Selic, CDI, IPCA+, prefixado, poupança), produto (Tesouro, CDB, LCI, LCA, LC, debêntures, CRI, CRA) e prazo (até 1 ano, 1–3, 3–5, mais de 5), com rentabilidade bruta, líquida e real; renda variável com ~700 ações, FIIs, ETFs, BDRs, Fiagro, FI-Infra e 30 criptos |
 | `/noticias` | Principais notícias do InfoMoney, Bloomberg Línea e Google News, com filtros por fonte, tema e busca |

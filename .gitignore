@@ -8,3 +8,7 @@ next-env.d.ts
 data/subscribers.json
 .vercel
 public/vendor/pdf.worker.min.mjs
+
+# quadros gerados pelo Blender
+scripts/marca/quadros/
+scripts/marca/__pycache__/

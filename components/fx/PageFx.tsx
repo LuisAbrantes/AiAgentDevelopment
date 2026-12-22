@@ -19,8 +19,8 @@ async function curveData(): Promise<FxData | undefined> {
       .sort((a, b) => a.t - b.t),
   });
   const curves = [
-    build("TESOURO PREFIXADO · % A.A.", (n) => /^Tesouro Prefixado \d{4}$/.test(n)),
-    build("TESOURO IPCA+ · TAXA REAL % A.A.", (n) => /^Tesouro IPCA\+ \d{4}$/.test(n)),
+    build("Tesouro Prefixado, % ao ano", (n) => /^Tesouro Prefixado \d{4}$/.test(n)),
+    build("Tesouro IPCA+, taxa real % ao ano", (n) => /^Tesouro IPCA\+ \d{4}$/.test(n)),
   ].filter((c) => c.pts.length >= 3);
   return curves.length ? { curves, asOf: r.data.referenceDate.split("-").reverse().slice(0, 2).join("/") } : undefined;
 }

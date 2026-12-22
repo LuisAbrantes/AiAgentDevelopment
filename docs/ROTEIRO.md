@@ -62,7 +62,8 @@ A lista completa, com evidência (32 achados: 2 altos, 13 médios, 17 baixos), e
 
 ### Refazer o front-end
 
-Decidido: o front-end será refeito, mas não agora. Antes de começar:
+Em teste desde 22/12/2026: propostas de identidade e página inicial em branches separadas (a primeira é
+`LuisAbrantes/rebrand-moeda-aberta`), para escolher uma. Para refazer as telas internas por completo, antes:
 
 - As contas precisam estar migradas e a lógica estabilizada com testes, porque o front-end novo vai chamar o mesmo
   `lib/`.
@@ -71,7 +72,7 @@ Decidido: o front-end será refeito, mas não agora. Antes de começar:
 - O que a interface nova precisa manter: mostrar "indisponível" em vez de número estimado; o botão que pausa
   animações e atualização automática; o atalho "Pular para o conteúdo"; a fonte e a hora de cada dado; os textos
   legais; os endereços atuais das páginas.
-- Dívidas que o redesenho resolve de uma vez, e que por isso não vale atacar antes: `app/globals.css` com 2.565
+- Dívidas que o redesenho resolve de uma vez, e que por isso não vale atacar antes: `app/globals.css` com 2.630
   linhas e os quatro componentes com mais de 540 linhas.
 
 ## Como as frentes estão separadas

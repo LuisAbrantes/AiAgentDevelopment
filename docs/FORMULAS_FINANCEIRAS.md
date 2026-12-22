@@ -22,6 +22,8 @@
 | Gordon | D0(1+g)/(k − g), k > g | `gordon` |
 | DCF | Σ FCF_t/(1+r)^t + FCF_n(1+g)/(r−g)/(1+r)^n − dívida líquida | `dcf2` |
 | Inflação implícita | (1+pré)/(1+real) − 1 | `breakevenInflation`, `breakeven` |
+| Divisão do rendimento | real = (VP + líquido)/(1 + IPCA)^anos − VP; inflação = líquido − real; imposto = bruto × IR; as três somam o bruto | `splitYield` (`lib/real-yield.ts`) |
+| Raios da moeda | r1 = √(fatia real); r2 = √(1 − fatia do imposto): área proporcional à fatia | `coinRadii` |
 
 ## Antes × depois
 - Equivalência: `LCI/(1−IR)` → solução exata pelos líquidos (109,1% → 107,83%).

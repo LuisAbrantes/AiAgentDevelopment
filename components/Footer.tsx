@@ -1,9 +1,9 @@
 import Link from "next/link";
+import { Marca } from "./brand/Marca";
 import { LEGAL, SITE, legalValue } from "@/content/site";
 
 /** Só mostra "Fale com um consultor" quando há um canal de verdade (WhatsApp, e-mail ou Instagram) em content/site.ts. */
 const HAS_CONTACT = Boolean(SITE.whatsapp || SITE.email || SITE.instagram);
-import { MonixingLogo } from "./brand/MonixingLogo";
 
 export function Footer() {
   return (
@@ -11,10 +11,7 @@ export function Footer() {
       <div className="container">
         <div className="footer-grid footer-grid-4">
           <div>
-            <div className="brand" style={{ marginBottom: 10 }}>
-              <MonixingLogo size={40} hoverSpin clickToSpin spinDuration={1.6} />
-              <span className="wordmark">MONIXING</span>
-            </div>
+            <Marca className="footer-marca" />
             <p>Fix your pocket! Educação financeira para quem quer investir com método, entender o que compra e cuidar do próprio dinheiro.</p>
           </div>
           <nav aria-label="Aprenda">
@@ -32,6 +29,7 @@ export function Footer() {
             <h2 className="footer-h">Monixing</h2>
             <ul>
               <li><Link href="/investimentos">Produtos de investimento</Link></li>
+              <li><Link href="/mercado">Painel do mercado</Link></li>
               <li><Link href="/oportunidades">Radar Monixing</Link></li>
               <li><Link href="/agente">FinAgent AI</Link></li>
               <li>{HAS_CONTACT ? <Link href="/#contato">Fale com um consultor</Link> : <Link href="/agente">Tire dúvidas com o FinAgent AI</Link>}</li>

@@ -75,29 +75,29 @@ function curveScene(data?: FxData): Scene {
       const x = (tt: number) => left + (Math.log(tt - t0 + 1) / Math.log(t1 - t0 + 1)) * (right - left);
       const y = (v: number) => bot - ((v - lo) / (hi - lo)) * (bot - top);
       ctx.globalAlpha = Math.max(0, Math.min(fade, appear));
-      ctx.strokeStyle = "rgba(125, 211, 252, 0.08)"; ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(162, 215, 196, 0.08)"; ctx.lineWidth = 1;
       for (let g = 0; g <= 4; g++) { const yy = top + (g / 4) * (bot - top); ctx.beginPath(); ctx.moveTo(left, yy); ctx.lineTo(right, yy); ctx.stroke(); }
       c.pts.forEach((p) => { ctx.beginPath(); ctx.moveTo(x(p.t), top); ctx.lineTo(x(p.t), bot); ctx.stroke(); });
       const path = new Path2D();
       c.pts.forEach((p, j) => { const px = x(p.t), py = y(p.v); if (j) { const q = c.pts[j - 1], mx = (x(q.t) + px) / 2; path.bezierCurveTo(mx, y(q.v), mx, py, px, py); } else path.moveTo(px, py); });
       const area = new Path2D(path); area.lineTo(x(t1), bot); area.lineTo(x(t0), bot); area.closePath();
       const g = ctx.createLinearGradient(0, top, 0, bot);
-      g.addColorStop(0, "rgba(56, 189, 248, 0.22)"); g.addColorStop(1, "rgba(56, 189, 248, 0)");
+      g.addColorStop(0, "rgba(112, 192, 163, 0.22)"); g.addColorStop(1, "rgba(112, 192, 163, 0)");
       ctx.fillStyle = g; ctx.fill(area);
-      ctx.strokeStyle = "rgba(125, 211, 252, 0.95)"; ctx.lineWidth = 1.6; ctx.stroke(path);
-      ctx.font = "10px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
+      ctx.strokeStyle = "rgba(162, 215, 196, 0.95)"; ctx.lineWidth = 1.6; ctx.stroke(path);
+      ctx.font = "12px 'Archivo Variable', sans-serif"; ctx.textAlign = "center";
       const step = W > 900 ? 1 : 2;
       c.pts.forEach((p, j) => {
         const pulse = t < 0 ? 0.5 : 0.5 + 0.5 * Math.sin(t / 600 - j * 0.7);
-        ctx.fillStyle = `rgba(125, 249, 255, ${0.5 + 0.5 * pulse})`;
+        ctx.fillStyle = `rgba(163, 217, 197, ${0.5 + 0.5 * pulse})`;
         ctx.beginPath(); ctx.arc(x(p.t), y(p.v), 2.5 + pulse * 1.5, 0, Math.PI * 2); ctx.fill();
         if (!real || j % step) return;
-        ctx.fillStyle = "rgba(159, 176, 201, 0.75)";
+        ctx.fillStyle = "rgba(171, 189, 182, 0.75)";
         ctx.fillText(p.year, x(p.t), bot + 16);
         if (W > 560) ctx.fillText(p.v.toFixed(2).replace(".", ","), x(p.t), y(p.v) - 10);
       });
       if (real) {
-        ctx.textAlign = "right"; ctx.fillStyle = "rgba(125, 211, 252, 0.6)";
+        ctx.textAlign = "right"; ctx.fillStyle = "rgba(162, 215, 196, 0.6)";
         ctx.fillText(`${c.label}${data?.asOf ? ` · ${data.asOf}` : ""}`, right, top - 10);
       }
       ctx.globalAlpha = 1;
@@ -128,14 +128,14 @@ function rainScene(data?: FxData): Scene {
     init(W, H) { const n = Math.round((W * H) / (W > 760 ? 14000 : 9000)); drops = Array.from({ length: Math.min(90, n) }, () => make(W, H, rnd() * H)); },
     draw(ctx, W, H, t, dt) {
       ctx.clearRect(0, 0, W, H);
-      ctx.font = "11px 'JetBrains Mono', monospace"; ctx.textAlign = "left";
+      ctx.font = "12px 'Archivo Variable', sans-serif"; ctx.textAlign = "left";
       for (let k = 0; k < drops.length; k++) {
         const d = drops[k];
         d.y += d.v * dt;
         if (d.y > H + 20) { drops[k] = make(W, H); continue; }
         const fade = Math.min(1, d.y / (H * 0.2)) * Math.min(1, (H - d.y) / (H * 0.25));
         const isWord = !d.txt.startsWith("▲") && !d.txt.startsWith("▼");
-        const col = isWord ? "125, 211, 252" : d.txt.startsWith("▲") ? "16, 217, 138" : "255, 107, 107";
+        const col = isWord ? "169, 214, 197" : d.txt.startsWith("▲") ? "125, 219, 166" : "245, 154, 124";
         ctx.fillStyle = `rgba(${col}, ${Math.max(0, d.a * fade)})`;
         ctx.fillText(d.txt, d.x, d.y);
         // rastro
@@ -145,7 +145,7 @@ function rainScene(data?: FxData): Scene {
       // linhas de "sinal" horizontais que cruzam de vez em quando
       const sy = (t / 9) % (H + 200) - 100;
       const g = ctx.createLinearGradient(0, sy - 30, 0, sy);
-      g.addColorStop(0, "rgba(56,189,248,0)"); g.addColorStop(1, "rgba(56,189,248,0.08)");
+      g.addColorStop(0, "rgba(112, 192, 163,0)"); g.addColorStop(1, "rgba(112, 192, 163,0.08)");
       ctx.fillStyle = g; ctx.fillRect(0, sy - 30, W, 30);
     },
   };
@@ -153,8 +153,8 @@ function rainScene(data?: FxData): Scene {
 
 // ───────────────────────── Cenas de mercado (dados reais) ─────────────────────────
 
-const MONO = "10px 'JetBrains Mono', monospace";
-const C = { grid: "rgba(125, 211, 252, 0.07)", text: "rgba(159, 176, 201, 0.78)", acc: "125, 211, 252", good: "16, 217, 138", bad: "255, 107, 107", amber: "245, 158, 11" };
+const MONO = "12px 'Archivo Variable', sans-serif";
+const C = { grid: "rgba(162, 215, 196, 0.07)", text: "rgba(171, 189, 182, 0.78)", acc: "169, 214, 197", good: "125, 219, 166", bad: "245, 154, 124", amber: "240, 181, 69" };
 const nf = (v: number, d = 0) => v.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const ease = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 /** Área do gráfico: à direita em telas largas (o texto da página fica à esquerda), inteira no celular. */
@@ -175,9 +175,9 @@ function readout(ctx: Ctx, x: number, y: number, lines: string[], left: number, 
   const w = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 14, h = lines.length * 14 + 8;
   const bx = Math.min(Math.max(x + 10, left), right - w);
   const by = y - h - 10 < top ? y + 14 : y - h - 10; // não cobre o título da cena
-  ctx.fillStyle = "rgba(6, 12, 24, 0.82)"; ctx.fillRect(bx, by, w, h);
+  ctx.fillStyle = "rgba(13, 33, 29, 0.82)"; ctx.fillRect(bx, by, w, h);
   ctx.strokeStyle = `rgba(${C.acc}, 0.35)`; ctx.lineWidth = 1; ctx.strokeRect(bx + 0.5, by + 0.5, w - 1, h - 1);
-  ctx.textAlign = "left"; ctx.fillStyle = "rgba(226, 236, 248, 0.92)";
+  ctx.textAlign = "left"; ctx.fillStyle = "rgba(232, 242, 238, 0.92)";
   lines.forEach((l, i) => ctx.fillText(l, bx + 7, by + 16 + i * 14));
 }
 const dashed = (ctx: Ctx, x0: number, y0: number, x1: number, y1: number, a = 0.3) => {
@@ -233,7 +233,7 @@ function indexScene(data?: FxData): Scene {
       }
       ctx.textAlign = "left"; ctx.fillStyle = C.text;
       ctx.fillText(d(ks[0].t), left, bot + 16); ctx.textAlign = "right"; ctx.fillText(d(ks.at(-1)!.t), right, bot + 16);
-      header(ctx, `IBOVESPA · VELAS DIÁRIAS · MM21 · B3 via Yahoo Finance`, right, top);
+      header(ctx, `Ibovespa por dia, com média de 21 pregões. B3 via Yahoo Finance`, right, top);
       ctx.globalAlpha = 1;
     },
   };
@@ -290,7 +290,7 @@ function macroScene(data?: FxData): Scene {
       }
       ctx.fillStyle = C.text; ctx.textAlign = "left"; ctx.fillText(lab(ms[0].month), left, bot + 22);
       ctx.textAlign = "right"; ctx.fillText(`${lab(ms.at(-1)!.month)} · marcas: decisões do Copom`, right, bot + 22);
-      header(ctx, "SELIC META × IPCA 12 MESES · 5 ANOS · BANCO CENTRAL (SGS)", right, top);
+      header(ctx, "Selic e IPCA de 12 meses em 5 anos, Banco Central", right, top);
       ctx.globalAlpha = 1;
     },
   };
@@ -335,7 +335,7 @@ function scatterScene(data?: FxData): Scene {
         const p = pts[focus];
         readout(ctx, x(p.vol), y(p.ret), [`${p.sym}`, `vol ${nf(p.vol, 1)}%  ·  12m ${p.ret >= 0 ? "+" : ""}${nf(p.ret, 1)}%`], left, right, top);
       }
-      header(ctx, "RISCO × RETORNO · ATIVOS DO RADAR · 12 MESES · B3 via Yahoo Finance", right, top);
+      header(ctx, "Risco e retorno dos ativos do Radar em 12 meses. B3 via Yahoo Finance", right, top);
       ctx.globalAlpha = 1;
     },
   };
@@ -395,7 +395,7 @@ function cityScene(data?: FxData): Scene {
           ctx.fillText(`${c.sym} ${c.chg >= 0 ? "+" : ""}${nf(c.chg, 2)}%`, top[0], top[1]);
         }
       }
-      header(ctx, "B3 EM 3D · ALTURA = VARIAÇÃO DO DIA · BASE = VALOR DE MERCADO · brapi.dev", W - 30, H * 0.2);
+      header(ctx, "Altura: variação do dia. Base: valor de mercado. brapi.dev", W - 30, H * 0.2);
     },
   };
 }
@@ -409,7 +409,7 @@ function curve3dScene(data?: FxData): Scene {
   // Cada curva na própria escala (Prefixado ~14% e IPCA+ ~7% juntos achatariam uma delas); os rótulos mostram as taxas reais
   const scales = curves.map((c) => { const vs = c.pts.map((p) => p.v), lo = Math.min(...vs), hi = Math.max(...vs), mid = (lo + hi) / 2, half = Math.max(0.4, (hi - lo) / 2); return { lo: mid - half, hi: mid + half }; });
   const Y = (v: number, ci: number) => 0.35 + ((v - scales[ci].lo) / (scales[ci].hi - scales[ci].lo)) * 1.4;
-  const tint = ["125, 211, 252", C.amber];
+  const tint = ["169, 214, 197", C.amber];
   return {
     draw(ctx, W, H, t) {
       ctx.clearRect(0, 0, W, H);
@@ -448,14 +448,14 @@ function curve3dScene(data?: FxData): Scene {
         });
         const end = top.at(-1)!;
         ctx.font = MONO; ctx.textAlign = "left"; ctx.fillStyle = `rgba(${col}, 0.75)`;
-        ctx.fillText(ci ? "IPCA+ (real)" : "PREFIXADO", end[0] + 8, end[1] + 12);
+        ctx.fillText(ci ? "IPCA+ (real)" : "Prefixado", end[0] + 8, end[1] + 12);
       });
       // plano de varredura
       if (scanX < 3) {
         const q = [[scanX, 0, -1.4], [scanX, 0, 1.4], [scanX, 1.9, 1.4], [scanX, 1.9, -1.4]].map((v) => proj(v as V3, cam));
         poly(ctx, q, `rgba(${C.acc}, 0.035)`, `rgba(${C.acc}, 0.12)`);
       }
-      header(ctx, `HOLOGRAMA · CURVAS DO TESOURO DIRETO${data?.asOf ? ` · ${data.asOf}` : ""}`, W - 30, H * 0.2);
+      header(ctx, `Curvas do Tesouro Direto${data?.asOf ? `, ${data.asOf}` : ""}`, W - 30, H * 0.2);
     },
   };
 }
@@ -484,14 +484,14 @@ function orbitScene(data?: FxData): Scene {
       glow.addColorStop(0, `rgba(${C.acc}, 0.55)`); glow.addColorStop(1, `rgba(${C.acc}, 0)`);
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(c0[0], c0[1], 46, 0, Math.PI * 2); ctx.fill();
       ctx.font = MONO; ctx.textAlign = "center"; ctx.fillStyle = `rgba(${C.acc}, 0.9)`;
-      ctx.fillText(data?.cdi != null ? `CDI ${nf(data.cdi, 2)}%` : "HOJE", c0[0], c0[1] + 4);
+      ctx.fillText(data?.cdi != null ? `CDI ${nf(data.cdi, 2)}%` : "Hoje", c0[0], c0[1] + 4);
       // anéis de prazo de referência
       for (const y of [1, 5, 10, 20].filter((v) => v <= maxY * 1.05)) {
         ctx.strokeStyle = `rgba(${C.acc}, 0.08)`; ctx.setLineDash([2, 5]); ctx.beginPath();
         for (let i = 0; i <= 72; i++) { const a = (i / 72) * Math.PI * 2, q = proj([Math.cos(a) * R(y), 0, Math.sin(a) * R(y)], cam); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
         ctx.stroke(); ctx.setLineDash([]);
         const q = proj([R(y), 0, 0], cam);
-        ctx.fillStyle = `rgba(${C.acc}, 0.35)`; ctx.textAlign = "left"; ctx.fillText(`${y} ${y === 1 ? "ANO" : "ANOS"}`, q[0] + 4, q[1] - 3);
+        ctx.fillStyle = `rgba(${C.acc}, 0.35)`; ctx.textAlign = "left"; ctx.fillText(`${y} ${y === 1 ? "ano" : "anos"}`, q[0] + 4, q[1] - 3);
       }
       // corpos (de trás para frente, para a profundidade ficar certa)
       const items = bonds.map((b, i) => {
@@ -512,8 +512,8 @@ function orbitScene(data?: FxData): Scene {
       // legenda
       const lx = W - 30, ly = H * 0.86;
       ctx.font = MONO; ctx.textAlign = "right";
-      (["Selic", "Prefixado", "IPCA+"] as const).forEach((k, i) => { ctx.fillStyle = `rgba(${COL[k]}, 0.85)`; ctx.fillText(`● ${k.toUpperCase()}`, lx - i * 92, ly); });
-      header(ctx, `ÓRBITA DE TAXAS · TESOURO DIRETO AGORA · RAIO = PRAZO${data?.asOf ? ` · ${data.asOf}` : ""}`, W - 30, H * 0.2);
+      (["Selic", "Prefixado", "IPCA+"] as const).forEach((k, i) => { ctx.fillStyle = `rgba(${COL[k]}, 0.85)`; ctx.fillText(`● ${k}`, lx - i * 92, ly); });
+      header(ctx, `Tesouro Direto: quanto mais longe do centro, maior o prazo${data?.asOf ? `, ${data.asOf}` : ""}`, W - 30, H * 0.2);
     },
   };
 }
@@ -526,11 +526,11 @@ function orbitScene(data?: FxData): Scene {
  */
 function flowScene(): Scene {
   const DEST = [
-    { k: "ESSENCIAIS", col: C.acc, w0: 0.42, w1: 0.42 },
-    { k: "DÍVIDAS", col: C.bad, w0: 0.30, w1: 0.06 },
-    { k: "LAZER", col: "196, 181, 253", w0: 0.18, w1: 0.16 },
-    { k: "RESERVA", col: C.amber, w0: 0.06, w1: 0.16 },
-    { k: "INVESTIR", col: C.good, w0: 0.04, w1: 0.20 },
+    { k: "Essenciais", col: C.acc, w0: 0.42, w1: 0.42 },
+    { k: "Dívidas", col: C.bad, w0: 0.30, w1: 0.06 },
+    { k: "Lazer", col: "196, 181, 253", w0: 0.18, w1: 0.16 },
+    { k: "Reserva", col: C.amber, w0: 0.06, w1: 0.16 },
+    { k: "Investir", col: C.good, w0: 0.04, w1: 0.20 },
   ];
   type Dot = { lane: number; u: number; v: number; off: number };
   let dots: Dot[] = [];
@@ -561,7 +561,7 @@ function flowScene(): Scene {
       // fonte: renda
       ctx.fillStyle = `rgba(${C.acc}, 0.7)`; ctx.fillRect(srcX - 6, srcY, 6, srcH);
       ctx.font = MONO; ctx.textAlign = "right"; ctx.fillStyle = `rgba(${C.acc}, 0.8)`;
-      ctx.fillText("RENDA", srcX - 12, srcY + srcH / 2 + 3);
+      ctx.fillText("Renda", srcX - 12, srcY + srcH / 2 + 3);
       for (const l of lanes) {
         const col = l.d.col, leak = l.d.k === "DÍVIDAS";
         ctx.beginPath();
@@ -593,8 +593,8 @@ function flowScene(): Scene {
         ctx.fillStyle = `rgba(${l.d.col}, ${0.75 * Math.sin(p.u * Math.PI)})`; ctx.fillRect(x - 1, y - 1, 2.4, 2.4);
       }
       ctx.textAlign = "right"; ctx.font = MONO; ctx.fillStyle = `rgba(${C.acc}, 0.5)`;
-      ctx.fillText(fix > 0.85 ? "BOLSO CONSERTADO" : fix < 0.15 ? "BOLSO FURADO" : "CONSERTANDO...", right, bot + 22);
-      header(ctx, "FLUXO DO BOLSO · PARA ONDE VAI A RENDA DO MÊS · ILUSTRATIVO", W - 30, H * 0.2);
+      ctx.fillText(fix > 0.85 ? "Bolso consertado" : fix < 0.15 ? "Bolso furado" : "Consertando", right, bot + 22);
+      header(ctx, "Para onde vai a renda do mês (ilustrativo)", W - 30, H * 0.2);
     },
   };
 }
@@ -645,7 +645,7 @@ function graphScene(data?: FxData): Scene {
         ctx.fillStyle = `rgba(${col}, ${lit ? 0.95 : 0.3})`; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
         if (lit && !NO_TEXT && (t < 0 ? p === order.at(-1) : order.indexOf(p) === Math.floor(cyc) - 1)) {
           const name = p.c.title.split(":")[0];
-          ctx.textAlign = "left"; ctx.fillStyle = "rgba(226, 236, 248, 0.92)";
+          ctx.textAlign = "left"; ctx.fillStyle = "rgba(232, 242, 238, 0.92)";
           const label = name.length > 30 ? name.slice(0, 29) + "…" : name;
           const lw = ctx.measureText(label).width;
           ctx.textAlign = p.x + r + 12 + lw > right ? "right" : "left";
@@ -655,9 +655,9 @@ function graphScene(data?: FxData): Scene {
       levels.forEach((lv, i) => {
         const x = left + 30 + (i / Math.max(1, levels.length - 1)) * (right - left - 140);
         ctx.textAlign = "center"; ctx.fillStyle = `rgba(${C.acc}, 0.45)`;
-        ctx.fillText(lv <= 1 ? "INICIANTE" : lv === 2 ? "INTERMEDIÁRIO" : "AVANÇADO", x, bot + 24);
+        ctx.fillText(lv <= 1 ? "Iniciante" : lv === 2 ? "Intermediário" : "Avançado", x, bot + 24);
       });
-      header(ctx, `CONSTELAÇÃO DA TRILHA · ${cs.length} CURSOS · ${cs.reduce((a, c) => a + c.lessons, 0)} AULAS`, W - 30, H * 0.2);
+      header(ctx, `${cs.length} cursos e ${cs.reduce((a, c) => a + c.lessons, 0)} aulas`, W - 30, H * 0.2);
     },
   };
 }

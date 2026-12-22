@@ -1,17 +1,8 @@
 import type { Metadata, Viewport } from "next";
 // Fontes hospedadas no próprio site (sem chamadas ao Google Fonts, que enviariam o IP do visitante a terceiros)
-// Tipografia Monixing: Space Grotesk (marca e títulos), IBM Plex Sans (textos, da família técnica IBM Plex)
-// e JetBrains Mono (números, cotações e rótulos técnicos, da JetBrains)
-import "@fontsource/ibm-plex-sans/latin-400.css";
-import "@fontsource/ibm-plex-sans/latin-500.css";
-import "@fontsource/ibm-plex-sans/latin-600.css";
-import "@fontsource/ibm-plex-sans/latin-700.css";
-import "@fontsource/space-grotesk/latin-500.css";
-import "@fontsource/jetbrains-mono/latin-400.css";
-import "@fontsource/jetbrains-mono/latin-500.css";
-import "@fontsource/jetbrains-mono/latin-700.css";
-import "@fontsource/space-grotesk/latin-600.css";
-import "@fontsource/space-grotesk/latin-700.css";
+// Anybody (marca, títulos e números grandes): a largura variável acompanha o valor. Archivo: textos e tabelas.
+import "@fontsource-variable/anybody/wdth.css";
+import "@fontsource-variable/archivo/wdth.css";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -34,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 /** Barra do navegador no celular na cor de fundo da nova marca. */
-export const viewport: Viewport = { themeColor: "#050b16" };
+export const viewport: Viewport = { themeColor: "#0b3029" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

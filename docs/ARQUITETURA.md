@@ -26,7 +26,8 @@ de sessão do Supabase em `/conta`, `/gestao`, `/entrar`, `/auth` e `/api/conta`
 
 | Rota | O que mostra | Módulos de `lib/` | Cache |
 |---|---|---|---|
-| `/` | Página inicial: painel de mercado, pulso, aulas, laboratório, medo e ganância, mapa do mercado | `news` e seções que buscam dados por conta própria | 30 s |
+| `/` | Página inicial: a moeda 3D que separa imposto, inflação e ganho real, comparação de produtos, mercado do dia, manchetes | `live-snapshot`, `real-yield`, `coin/*`, `finance`, `news` | 30 s |
+| `/mercado` | Painel ao vivo, pulso, medo e ganância, mapa do mercado, superfície de juros, laboratório e aulas (saíram da página inicial) | seções que buscam dados por conta própria | 30 s |
 | `/carteira` | Questionário de perfil, importação da carteira, juros compostos, à vista × parcelado | `market`, `tesouro`, `finance` | 120 s |
 | `/investimentos` | Exploradores de renda fixa e renda variável, mapa do mercado | `fixed-income-catalog`, `market` | 120 s |
 | `/oportunidades` | "Radar": renda fixa contra o CDI, ações, FIIs e criptos | `market`, `tesouro`, `fundamentals`, `fundamentals-score`, `finance` | 60 s |
@@ -118,13 +119,24 @@ A lista de séries, endpoints e periodicidade de cada fonte está em `docs/FONTE
 ## Como `components/` está organizado
 
 - **Subpastas por área:** `account` (`/conta`), `auth` (`/entrar`), `wallet` (`/carteira`), `gestao` (`/gestao`),
-  `tools` (`/ferramentas`), `home`, `lab`, `pulse` e `learn` (página inicial), `sentiment`, `fx` (fundos animados)
-  e `brand` (logos, faixa de cotações, `useLive`).
+  `tools` (`/ferramentas`), `landing` (página inicial), `home`, `lab`, `pulse` e `learn` (`/mercado`), `sentiment`,
+  `fx` (fundos animados) e `brand` (marca, faixa de cotações, `useLive`).
 - **Soltos na raiz, por função:** estrutura (`Header`, `Footer`, `CookieNotice`, `RouteTransitions`,
   `ChatWidget`), chat (`Chat`, `Markdown`), mercado (`MarketDashboard`, `MarketMap`, `MarketHeatmap`,
   `NewsBrowser`), investimentos (`FixedIncomeExplorer`, `VariableIncomeExplorer`, `AssetSheet`, `AssetDossier`),
   carteira (`PortfolioBuilder`, `CompoundSimulator`), indicadores (`IndicatorFolders`, `MacroPanel`), newsletter
   (`NewsletterForm`, `NewsletterLetter`, `UnsubscribePanel`) e legal (`LegalPage`).
+
+## Identidade "moeda aberta"
+
+- **Ideia:** uma moeda em três peças com área proporcional ao rendimento do dia. Cobre é imposto, níquel é inflação e
+  latão é ganho real; esse significado vale para o site inteiro. O símbolo é um "m" com três pernas (bruto, líquido, real).
+- **Moeda ao vivo:** `lib/real-yield.ts` faz a conta, `lib/coin/*` modela, grava o relevo e ilumina (three.js, carregado só
+  no navegador) e `components/landing/Stage.tsx` anima com a rolagem. Sem WebGL aparece `public/marca/moeda.webp`, que tem
+  "?" no lugar do valor para nunca mostrar número velho.
+- **Objetos:** renderizados no Blender e salvos em `public/marca/` como folhas 4 × 4 de 16 quadros, tocadas pela rolagem em CSS.
+  O último quadro é o objeto montado, usado quando as animações estão pausadas.
+- **Estilos:** cores e fontes (Anybody e Archivo) em `:root` de `app/globals.css`; a página inicial tem folha própria, `app/landing.css`.
 
 ## Dívidas de estrutura, por ordem de valor
 
@@ -134,7 +146,7 @@ A lista de séries, endpoints e periodicidade de cada fonte está em `docs/FONTE
    taxa mensal e anual, a inflação de equilíbrio, a fórmula da parcela Price e os feriados (`market-hours.ts` e
    `calendar.ts`). O endereço do SGS do Banco Central é montado em 6 lugares.
 2. **Módulos grandes demais.** `lib/market.ts` cobre cinco provedores e `lib/wallet.ts` mistura leitura de
-   arquivos, catálogo de corretoras e análise. `app/globals.css` é um arquivo único de 2.565 linhas. Quatro
+   arquivos, catálogo de corretoras e análise. `app/globals.css` é um arquivo único de 2.630 linhas. Quatro
    componentes passam de 540 linhas (`Gestao`, `AccountCenter`, `WalletStudio`, `PortfolioBuilder`).
 3. **Acesso ao Supabase espalhado.** `Gestao` e `AccountCenter` consultam as tabelas direto do componente; só
    `investor_profiles` tem uma camada em `lib/`.
@@ -148,7 +160,8 @@ A lista de séries, endpoints e periodicidade de cada fonte está em `docs/FONTE
 7. **Falha de migração é silenciosa** e a conferência final (como a de `/api/health`) não inclui
    `market_snapshots`.
 8. **Código sem uso:** `components/MacroTiles.tsx`; em `lib/finance.ts`, `presentValue`, `ipcaPlusNominal`,
-   `dailyRate` e `monthlyToAnnual`; em `lib/ir-isentos.ts`, `ir5Equivalente`; a dependência `@fontsource/inter`.
+   `dailyRate` e `monthlyToAnnual`; em `lib/ir-isentos.ts`, `ir5Equivalente`; em `components/brand/`, `MonixingLogo`,
+   `FinAgentLogo`, `AgentIntro`, `LogoShowcase`, `FinAgentShowcase`, `HeroPlot` e `PocketCard` (identidade anterior).
 9. **Cobertura de testes só na matemática.** 21 dos 41 módulos de `lib/` não têm teste, entre eles o leitor de
    extrato da B3 (`wallet.ts`, `pdf-tables.ts`), as ferramentas do agente e a newsletter. Não há testes de rota.
 10. **O mapa do site está escrito em três lugares:** `app/sitemap.ts`, os links do `Header` e o `SITE_CONTEXT` de

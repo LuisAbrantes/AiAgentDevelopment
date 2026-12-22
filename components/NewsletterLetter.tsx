@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { MonixingLogo } from "@/components/brand/MonixingLogo";
+import { Simbolo } from "@/components/brand/Marca";
 import { Seta } from "@/components/brand/Icons";
 
 export type LetterHeadline = { title: string; publisher: string };
@@ -158,7 +158,7 @@ export function NewsletterLetter({
           disabled={phase === "opening"}
           aria-label={`Abrir a carta: inscrição confirmada para ${email}`}
         >
-          <MonixingLogo size={34} variant="mark" />
+          <Simbolo size={28} />
         </button>
       </div>
       <p className="nl-env-hint">

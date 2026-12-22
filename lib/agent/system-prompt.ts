@@ -40,7 +40,7 @@ const CONTACT = (() => {
   ].filter(Boolean);
   return ch.length
     ? `canais publicados: ${ch.join(", ")}.`
-    : "no momento nenhum canal de contato está publicado no site; diga isso e sugira acompanhar a seção \"Prefere falar com uma pessoa?\" da página inicial. Não invente formulário, chat, telefone nem agendamento.";
+    : "no momento nenhum canal de contato está publicado no site; diga isso e ofereça ajuda por aqui. Não invente formulário, chat, telefone nem agendamento.";
 })();
 
 /** Contexto operacional do site (complementa, sem alterar, as instruções acima). */

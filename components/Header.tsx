@@ -3,27 +3,26 @@
 import Link from "next/link";
 import { IconMenu } from "./brand/Icons";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { MonixingLogo, type MonixingLogoHandle } from "./brand/MonixingLogo";
+import { useEffect, useState } from "react";
+import { Marca } from "./brand/Marca";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import { Avatar } from "./account/Avatar";
 
 const LINKS = [
+  { href: "/gestao", label: "Gestão" },
   { href: "/carteira", label: "Carteira" },
   { href: "/investimentos", label: "Investimentos" },
-  { href: "/noticias", label: "Notícias" },
+  { href: "/mercado", label: "Mercado" },
   { href: "/indicadores", label: "Estudos" },
   { href: "/ferramentas", label: "Ferramentas" },
-  { href: "/gestao", label: "Gestão" },
-  { href: "/newsletter", label: "Newsletter" },
-  { href: "/agente", label: "FinAgent AI" },
+  { href: "/noticias", label: "Notícias" },
+  { href: "/agente", label: "FinAgent" },
 ];
 
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const logo = useRef<MonixingLogoHandle>(null);
   // Mostra "Minha conta" para quem está logado e "Entrar" para os demais
   const [user, setUser] = useState<User | null>(null);
   const signedIn = Boolean(user);
@@ -34,12 +33,6 @@ export function Header() {
     const { data } = sb.auth.onAuthStateChange((_e, session) => setUser(session?.user ?? null));
     return () => data.subscription.unsubscribe();
   }, []);
-  // Primeira visita da sessão: o logo se materializa em cubinhos e gira uma vez
-  useEffect(() => {
-    let seen = false;
-    try { seen = sessionStorage.getItem("mx-logo-intro") === "1"; sessionStorage.setItem("mx-logo-intro", "1"); } catch {}
-    if (!seen) logo.current?.assemble(true);
-  }, []);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -47,11 +40,10 @@ export function Header() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
   return (
-    <header className="header">
+    <header className="header" data-inicio={pathname === "/" || undefined}>
       <div className="container header-inner">
-        <Link href="/" className="brand" onClick={() => setOpen(false)} onMouseEnter={() => logo.current?.spin()}>
-          <MonixingLogo ref={logo} size={44} spinDuration={1.6} />
-          <span className="wordmark">MONIXING</span>
+        <Link href="/" className="brand" onClick={() => setOpen(false)}>
+          <Marca />
         </Link>
         <nav id="nav-principal" className={`nav ${open ? "open" : ""}`} aria-label="Principal">
           {LINKS.map((l) => (

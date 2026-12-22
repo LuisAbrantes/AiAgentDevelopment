@@ -65,6 +65,15 @@ export function Chat({ compact = false }: { compact?: boolean }) {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
+  // /agente?pergunta=...: deixa a pergunta escrita no campo; quem envia é a pessoa
+  useEffect(() => {
+    if (compact) return;
+    const q = new URLSearchParams(location.search).get("pergunta")?.trim().slice(0, 500);
+    if (!q) return;
+    setInput(q);
+    document.getElementById("chat-input")?.focus();
+  }, [compact]);
+
   // Salva a cada mudança (respostas interrompidas por recarregar ficam marcadas como incompletas)
   const savedCount = useRef(-1);
   useEffect(() => {
