@@ -7,7 +7,7 @@
 import { CLASSES, assumptions, portfolioStats, type ClassKey, type ProfileId } from "./portfolio";
 import { irRate } from "./tools";
 import { cdiPctAnnual, cdiPctFor } from "./finance";
-import { IR5, ir5Alcanca, ir5Rate } from "./ir-isentos";
+import { IR5, IR5_INICIO, ir5Alcanca, ir5Rate } from "./ir-isentos";
 
 const isoToday = (d: Date) => new Date(d.getTime() - 3 * 3600e3).toISOString().slice(0, 10);
 
@@ -32,6 +32,7 @@ export type Holding = {
   incentivada?: boolean; // debênture incentivada (isenta de IR para pessoa física)
   avgPrice?: number | null; // preço médio de compra (bolsa e cripto)
   buyDate?: string | null; // ISO aaaa-mm-dd: data da compra ou da aplicação
+  addedAt?: string; // ISO aaaa-mm-dd: dia em que entrou na carteira (ausente nas salvas antes de este campo existir)
   invested?: number | null; // valor aplicado (renda fixa, fundos)
 };
 
@@ -64,11 +65,18 @@ const exemptKind = (h: Pick<Holding, "kind" | "incentivada">) => ["lci", "lca", 
  * Alíquota fixa de IR da posição, ou null quando segue a tabela regressiva.
  * Lei 15.588/2026: LCI, LCA, CRI e CRA emitidas a partir de 1º/01/2027 pagam 5%. A data da aplicação faz as vezes
  * da data de emissão (compra no secundário de um título antigo segue isenta, mas a carteira não sabe a emissão).
+ * Sem a data da aplicação, vale o dia em que a posição foi cadastrada: quem já estava na carteira antes de 2027 é um
+ * título antigo e segue isento. Posição sem dia de cadastro foi salva antes de o site guardar esse dia (dezembro de 2026).
  */
-export function fixedTaxRate(h: Pick<Holding, "kind" | "incentivada"> & { buyDate?: string | null }, today = new Date()): number | null {
+export function fixedTaxRate(h: TaxInfo): number | null {
   if (!exemptKind(h)) return null;
-  return ir5Alcanca(h.kind) ? ir5Rate(h.buyDate, today) : 0;
+  if (!ir5Alcanca(h.kind)) return 0;
+  const since = h.buyDate || h.addedAt;
+  return since ? ir5Rate(since) : 0;
 }
+type TaxInfo = Pick<Holding, "kind" | "incentivada" | "buyDate" | "addedAt">;
+/** Os 5% são uma suposição: cadastrada de 2027 em diante e sem a data da aplicação. A tela precisa dizer isso e pedir a data. */
+export const assumesNewIssue = (h: TaxInfo) => ir5Alcanca(h.kind) && !h.buyDate && !!h.addedAt && h.addedAt >= IR5_INICIO;
 /** Isento de IR para pessoa física (já considera a Lei 15.588/2026). */
 export const taxFree = (h: Holding) => fixedTaxRate(h) === 0;
 
@@ -506,7 +514,7 @@ const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", curren
 export type TesouroLite = { name: string; indexer: "Selic" | "Prefixado" | "IPCA+" | "IGP-M+"; maturity: string; buyRate: number; semiannualCoupons: boolean };
 
 /** Rendimento líquido anual equivalente de uma posição de renda fixa num horizonte (dias). */
-export function netAnnual(h: Pick<Holding, "indexer" | "rate" | "kind" | "incentivada"> & { buyDate?: string | null }, days: number, cdi: number, ipca: number) {
+export function netAnnual(h: Pick<Holding, "indexer" | "rate"> & TaxInfo, days: number, cdi: number, ipca: number) {
   const r = (h.rate ?? 0) / 100;
   let gross: number;
   if (h.kind === "poupanca") gross = cdi > 0.085 ? Math.pow(1.005, 12) - 1 : cdi * 0.7; // regra da poupança (Selic > 8,5%: 0,5% a.m. + TR; TR não incluída)
@@ -674,7 +682,7 @@ export function rfEstimate(h: Holding, cdi: number, ipca: number, today = new Da
   }
   const years = days / 365; // dias corridos em anos (aproximação de dias úteis)
   const gross = h.invested * Math.pow(1 + annual, years);
-  const rate = fixedTaxRate(h, today) ?? irRate(days);
+  const rate = fixedTaxRate(h) ?? irRate(days);
   const ir = Math.max(0, gross - h.invested) * rate;
   const net = gross - ir;
   return { days, gross, ir, irRate: rate, net, ret: (net / h.invested - 1) * 100, toMaturity: h.maturity ? daysUntil(h.maturity, today) : null };
@@ -703,16 +711,19 @@ export function missingInfo(h: Holding): string[] {
 /** Mesma posição = mesmo tipo, nome, instituição e vencimento. */
 export const holdingKey = (h: Holding) => [h.kind, strip(h.name), strip(h.broker ?? ""), h.maturity ?? ""].join("|");
 
+/** Marca o dia (em Brasília) em que as posições entraram na carteira. */
+export const registerHoldings = (list: Holding[], today = new Date()): Holding[] => list.map((h) => ({ ...h, addedAt: isoToday(today) }));
+
 /**
  * Junta posições importadas com as que já existem: atualiza quantidade e valor das repetidas
- * (mantendo o que a pessoa completou à mão, como taxa e preço médio) e acrescenta as novas.
+ * (mantendo o que a pessoa completou à mão, como taxa e preço médio, e o dia do cadastro) e acrescenta as novas.
  */
-export function mergeHoldings(cur: Holding[], incoming: Holding[]) {
+export function mergeHoldings(cur: Holding[], incoming: Holding[], today = new Date()) {
   const out = [...cur];
   let added = 0, updated = 0;
   for (const h of incoming) {
     const i = out.findIndex((x) => holdingKey(x) === holdingKey(h));
-    if (i < 0) { out.push(h); added++; continue; }
+    if (i < 0) { out.push(...registerHoldings([h], today)); added++; continue; }
     const old = out[i];
     const pick = <K extends keyof Holding>(k: K) => (h[k] != null && h[k] !== "" ? h[k] : old[k]);
     out[i] = { ...old, qty: pick("qty"), value: pick("value"), indexer: pick("indexer"), rate: pick("rate"), issuer: pick("issuer"),

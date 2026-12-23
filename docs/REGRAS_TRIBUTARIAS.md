@@ -8,6 +8,13 @@
 | LCI/LCA/CRI/CRA isentos (PF) se emitidos até 31/12/2026; 5% a partir de 1º/01/2027 | `lib/ir-isentos.ts` | Lei 15.588/2026 | 🔒 texto oficial não consultado neste ciclo (planalto.gov.br bloqueado no ambiente) |
 | Debêntures incentivadas e poupança isentas (PF) | catálogo | Lei 12.431/2011 (debêntures incentivadas) | ⚠️ regra conhecida, não reconsultada no texto oficial |
 
+## LCI, LCA, CRI e CRA na carteira, sem data da aplicação
+
+A alíquota da posição segue esta ordem (`fixedTaxRate` em `lib/wallet.ts`): 1) data da aplicação informada; 2) sem ela, o dia do
+cadastro na carteira: até 31/12/2026, isenta; de 1º/01/2027 em diante, 5%, e a tela avisa que é uma suposição e pede a data;
+3) sem as duas, isenta, porque a posição foi salva antes de o site guardar o dia do cadastro. O item 3 só vale se esta regra
+for publicada até 31/12/2026. Reinvestir no vencimento é sempre um título novo.
+
 ## Pendente de confirmação no texto oficial da Lei 15.588/2026
 Pontos relatados na auditoria do proprietário, a confirmar nos arts. 36, 37, 38 e 40 antes de alterar o site:
 data da lei (15/12/2026) e publicação (16/12/2026); inclusão da LIG; critério "emitidos **e integralizados** até 31/12/2026";

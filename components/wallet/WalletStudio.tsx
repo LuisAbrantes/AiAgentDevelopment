@@ -6,7 +6,7 @@ import { buildPortfolio, CLASSES, modelWeights, PROFILES, type ClassKey, type Pr
 import { loadProfile } from "@/lib/investorProfile";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import {
-  CSV_TEMPLATE, INDEXERS, KINDS, classOf, cryptoIdOf, fitReport, fitZone, isRF, isRV, kindLabel, missingInfo, mergeHoldings, kindSummary, parseCsv, rfEstimate, parseSentence, rowsToHoldings, textHoldings, tradesToHoldings, uid,
+  CSV_TEMPLATE, INDEXERS, KINDS, classOf, cryptoIdOf, fitReport, fitZone, isRF, isRV, kindLabel, missingInfo, mergeHoldings, kindSummary, parseCsv, rfEstimate, parseSentence, registerHoldings, rowsToHoldings, textHoldings, tradesToHoldings, uid,
   type Holding, type Indexer, type Kind, type Quality, type TesouroLite, type Valued,
 } from "@/lib/wallet";
 import { AllocationRing } from "./AllocationRing";
@@ -174,7 +174,7 @@ export function WalletStudio({ cdi, ipca, cdiLive, tesouro, tesouroAsOf }: { cdi
 
   const add = (list: Holding[], how: string) => {
     if (!list.length) { setMsg({ ok: false, text: `Não encontrei ativos ${how}. Confira o formato ou use o modelo.` }); return; }
-    setHs((cur) => [...cur, ...list]);
+    setHs((cur) => [...cur, ...registerHoldings(list)]);
     setMsg({ ok: true, text: `${list.length} ${list.length > 1 ? "ativos adicionados" : "ativo adicionado"} ${how}.` });
   };
 
