@@ -184,7 +184,7 @@ export function WalletStudio({ cdi, ipca, cdiLive, tesouro, tesouroAsOf }: { cdi
     const { list: next, added, updated } = mergeHoldings(hs, list);
     setHs(next);
     const rf = list.filter((h) => isRF(h.kind) && h.kind !== "tesouro" && h.rate == null).length;
-    const rv = list.filter((h) => isRV(h.kind)).length;
+    const rv = list.filter((h) => isRV(h.kind) && h.avgPrice == null).length;
     const parts = [added && `${added} ${added > 1 ? "novos" : "novo"}`, updated && `${updated} ${updated > 1 ? "atualizados" : "atualizado"} (já estavam na carteira)`].filter(Boolean).join(" e ");
     const todo = [rf && `a taxa contratada de ${rf} ${rf > 1 ? "títulos" : "título"} de renda fixa`, rv && "o preço médio das ações e fundos, se quiser ver o lucro"].filter(Boolean).join(" e ");
     setMsg({ ok: true, text: `${list.length} ${list.length > 1 ? "ativos lidos" : "ativo lido"} ${how}: ${kindSummary(list)}. ${parts}.${todo ? ` O extrato não traz ${todo}: complete em “Detalhes” na tabela abaixo.` : ""}${notice && ` ${notice}`}` });
