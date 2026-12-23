@@ -44,3 +44,4 @@ Resultado em 18/12/2026: **59 testes, 59 aprovados, 0 reprovados**.
 
 - `wallet-ir5.test.ts`: LCI, LCA, CRI e CRA sem data da aplicação em 31/12/2026 e 01/01/2027; a data informada decide; CDB, poupança e debêntures não mudam; reimportar mantém o dia do cadastro; reinvestir em 2027 continua com 5%.
 - `b3-trades.test.ts`: extrato de negociação e de movimentação dá a mesma carteira em qualquer ordem de linhas; venda total; compra e venda no mesmo dia; venda sem compra anterior; linha sem data; datas do Excel; desdobramento e bonificação; transferência entre corretoras.
+- `chat-route.test.ts`: rota do chat com um provedor de IA falso, da 1ª à 60ª pergunta; resposta antiga longa encurtada; pergunta grande demais recusada com o motivo. Não é teste financeiro.

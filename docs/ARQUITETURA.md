@@ -82,10 +82,10 @@ A lista de séries, endpoints e periodicidade de cada fonte está em `docs/FONTE
 
 ## Como o FinAgent responde
 
-1. `components/Chat.tsx` envia as últimas 20 mensagens para `POST /api/chat`. O mesmo componente serve a página
-   `/agente` e o botão flutuante (`ChatWidget`) presente em todas as páginas.
+1. `components/Chat.tsx` envia até 20 mensagens para `POST /api/chat`, começando sempre por uma da pessoa e com as
+   respostas antigas longas encurtadas (`lib/chat-window.ts`). O mesmo componente serve a página `/agente` e o botão flutuante (`ChatWidget`) presente em todas as páginas.
 2. `app/api/chat/route.ts` responde 503 se não houver `GROQ_API_KEY` nem `ANTHROPIC_API_KEY`, aplica o limite por
-   IP, valida o corpo com zod e abre um fluxo de eventos `text`, `tool`, `done` e `error`.
+   IP, valida o corpo com zod, aplica a mesma regra de `lib/chat-window.ts` e abre um fluxo de eventos `text`, `tool`, `done` e `error`.
 3. `runAgent` (`lib/agent/run.ts`) escolhe o provedor: **Groq sempre que `GROQ_API_KEY` existir**; a Anthropic
    (modelo `claude-opus-5-5`) só entra quando não há chave do Groq.
    - Groq: chamada HTTP direta, lista de modelos preferidos com troca automática em erro 429 ou 5xx, histórico

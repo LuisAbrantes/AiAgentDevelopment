@@ -20,7 +20,8 @@ em português do Brasil.
 | `npm run typecheck` / `npm run lint` / `npm test` | Cada verificação em separado |
 | `npm run dev` | Servidor local em http://localhost:3000 (precisa de `.env.local`; veja `.env.example`) |
 
-Testes: `tests/*.test.ts`, com o test runner do Node e `tsx`. Não há testes de componente nem de rota.
+Testes: `tests/*.test.ts`, com o test runner do Node e `tsx`. A rota do chat é testada com um provedor de IA falso
+(`tests/chat-route.test.ts`); não há testes de componente nem das outras rotas.
 
 ## Regras que não podem ser quebradas
 

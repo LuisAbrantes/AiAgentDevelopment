@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Markdown } from "./Markdown";
 import { IconFerramenta } from "./brand/Icons";
+import { MAX_QUESTION, chatWindow } from "@/lib/chat-window";
 
 type ChatMessage = { role: "user" | "assistant"; content: string; tools?: string[]; error?: boolean };
 type Conversation = { id: string; title: string; updatedAt: number; messages: ChatMessage[] };
@@ -139,7 +140,7 @@ export function Chat({ compact = false }: { compact?: boolean }) {
 
   async function send(text: string, base: ChatMessage[] = messages) {
     const question = text.trim();
-    if (!question || busy) return;
+    if (!question || question.length > MAX_QUESTION || busy) return;
     setInput("");
     setBusy(true);
 
@@ -155,7 +156,7 @@ export function Chat({ compact = false }: { compact?: boolean }) {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history.map(({ role, content }) => ({ role, content })).slice(-20) }),
+        body: JSON.stringify({ messages: chatWindow(history) }),
         signal: controller.signal,
       });
       if (!res.ok || !res.body) {
@@ -196,6 +197,8 @@ export function Chat({ compact = false }: { compact?: boolean }) {
     if (lastUser < 0) return;
     send(messages[lastUser].content, messages.slice(0, lastUser));
   }
+
+  const tooLong = input.trim().length > MAX_QUESTION;
 
   return (
     <div className="chat">
@@ -271,6 +274,11 @@ export function Chat({ compact = false }: { compact?: boolean }) {
           ))}
         </div>
       )}
+      {tooLong && (
+        <p id={`chat-long-${uid}`} className="notice" role="status" style={{ margin: "0 14px 10px" }}>
+          Sua pergunta tem {input.trim().length.toLocaleString("pt-BR")} caracteres e o limite é {MAX_QUESTION.toLocaleString("pt-BR")}. Encurte o texto para enviar.
+        </p>
+      )}
       <form className="chat-form" onSubmit={(e) => { e.preventDefault(); send(input); }}>
         <label htmlFor={compact ? "chat-input-w" : "chat-input"} className="sr-only">Sua pergunta</label>
         <textarea
@@ -281,13 +289,14 @@ export function Chat({ compact = false }: { compact?: boolean }) {
             if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); }
           }}
           placeholder="Pergunte sobre investimentos..."
-          maxLength={4000}
+          aria-invalid={tooLong || undefined}
+          aria-describedby={tooLong ? `chat-long-${uid}` : undefined}
           rows={1}
         />
         {busy ? (
           <button className="btn" type="button" onClick={stop}>Parar</button>
         ) : (
-          <button className="btn btn-primary" disabled={!input.trim()} type="submit">Enviar</button>
+          <button className="btn btn-primary" disabled={!input.trim() || tooLong} type="submit">Enviar</button>
         )}
       </form>
       <div className="chat-disclaimer">Respostas geradas por IA, educacionais, sem recomendação de investimento. Não envie CPF, senhas ou dados bancários. <a href="/privacidade">Privacidade</a></div>
