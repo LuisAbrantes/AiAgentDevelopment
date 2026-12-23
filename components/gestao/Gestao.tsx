@@ -18,8 +18,18 @@ const MODES: Array<{ id: Mode; label: string; hint: string }> = [
   { id: "familia", label: "Família", hint: "A casa toda" },
   { id: "empresa", label: "Empresa", hint: "MEI ou PME" },
 ];
-/** opening: conferindo a conta; ask: há duas versões e a pessoa precisa escolher */
-type Sync = "local" | "opening" | "saving" | "cloud" | "error" | "offline" | "ask";
+type Sync = "local" | "opening" | "saving" | "waiting" | "cloud" | "error" | "offline" | "ask";
+/** Texto e cor do aviso de cada situação (a de "cloud" ganha a hora quando salva nesta visita). */
+const SYNC: Record<Sync, { text: string; tone: "local" | "saving" | "cloud" | "error" }> = {
+  local: { text: "Salvo só neste navegador", tone: "local" },
+  opening: { text: "Conferindo a sua conta...", tone: "saving" },
+  saving: { text: "Salvando na sua conta...", tone: "saving" },
+  waiting: { text: "Salvo neste navegador; ainda não foi para a sua conta", tone: "error" }, // editado em outra aba
+  cloud: { text: "Sincronizado com a sua conta", tone: "cloud" },
+  error: { text: "Não foi possível salvar na conta; seguimos salvando neste navegador", tone: "error" },
+  offline: { text: "Salvo só neste navegador; não foi possível falar com a sua conta", tone: "error" },
+  ask: { text: "Escolha qual versão manter para salvar na sua conta", tone: "error" }, // há duas versões
+};
 
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const R$ = (v: number) => (Number.isFinite(v) ? brl.format(v) : "—");
@@ -49,8 +59,8 @@ export function Gestao() {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const opened = useRef(false); // a conta já foi conferida nesta visita
 
-  const show = useCallback((uid: string | null) => {
-    const v = visible(readStore(kv), uid);
+  const show = useCallback((account: string | null) => {
+    const v = visible(readStore(kv), account);
     setStore(v.store); setLocked(v.locked);
     return v;
   }, []);
@@ -63,22 +73,22 @@ export function Gestao() {
     if (!client) return;
     setSb(client);
     const { data } = await client.auth.getSession();
-    const uid = data.session?.user.id ?? null;
-    setUserId(uid);
+    const account = data.session?.user.id ?? null;
+    setUserId(account);
     opened.current = false;
-    if (!uid) { setConflicts({}); setSync("local"); show(null); return; }
+    if (!account) { setConflicts({}); setSync("local"); show(null); return; }
     setSync("opening");
     const local = readStore(kv);
-    if (!visible(local, uid).locked) show(uid);
+    if (!visible(local, account).locked) show(account);
     const [r, prof] = await Promise.all([
-      openAccount(kv, client, uid),
-      local ? null : client.from("profiles").select("default_mode").eq("id", uid).maybeSingle(),
+      openAccount(kv, client, account),
+      local ? null : client.from("profiles").select("default_mode").eq("id", account).maybeSingle(),
     ]);
     const dm = (prof?.data as { default_mode?: Mode } | null | undefined)?.default_mode;
-    if (dm && MODES.some((x) => x.id === dm)) pickMode(kv, dm);
+    if (r.ok && dm && MODES.some((x) => x.id === dm)) pickMode(kv, dm);
     opened.current = r.ok;
     setConflicts(r.conflicts);
-    const v = show(uid);
+    const v = show(account);
     setSync(r.ok ? syncOf(v.store) : "offline");
   }, [show]);
 
@@ -89,7 +99,11 @@ export function Gestao() {
     const on = (e: StorageEvent) => {
       if (e.key !== GESTAO_KEY && e.key !== null) return;
       const s = readStore(kv);
-      if (!s || (s.owner ?? null) !== userId) void boot(); else show(userId);
+      if (!s || (s.owner ?? null) !== userId) { void boot(); return; }
+      const v = show(userId);
+      if (!userId || timer.current || !opened.current) return;
+      const now = syncOf(v.store);
+      setSync(now === "error" ? "waiting" : now);
     };
     window.addEventListener("storage", on);
     return () => window.removeEventListener("storage", on);
@@ -223,12 +237,10 @@ function ModeIcon({ mode }: { mode: Mode }) {
 
 function SyncBadge({ sync, userId, savedAt, hasSb }: { sync: Sync; userId: string | null; savedAt: number | null; hasSb: boolean }) {
   const time = savedAt ? new Date(savedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : null;
-  const text = !userId ? (time ? `Salvo neste navegador às ${time}` : "Salvo só neste navegador")
-    : sync === "opening" ? "Conferindo a sua conta..." : sync === "ask" ? "Escolha qual versão manter para salvar na sua conta"
-    : sync === "saving" ? "Salvando na sua conta..." : sync === "error" ? "Não foi possível salvar na conta; seguimos salvando neste navegador"
-    : sync === "offline" ? "Salvo só neste navegador; não foi possível falar com a sua conta" : time ? `Salvo na sua conta às ${time}` : "Sincronizado com a sua conta";
+  const now = SYNC[userId ? sync : "local"];
+  const text = !time ? now.text : !userId ? `Salvo neste navegador às ${time}` : sync === "cloud" ? `Salvo na sua conta às ${time}` : now.text;
   return (
-    <p className={`gx-sync is-${!userId ? "local" : sync === "opening" ? "saving" : sync === "ask" ? "error" : sync}`} role="status" aria-live="polite">
+    <p className={`gx-sync is-${now.tone}`} role="status" aria-live="polite">
       <span className="gx-dot" aria-hidden />{text}
       {!userId && hasSb && <> · <Link href="/entrar?next=/gestao">Entre para guardar na nuvem</Link></>}
     </p>

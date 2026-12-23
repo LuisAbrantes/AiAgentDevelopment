@@ -21,6 +21,7 @@
 | Bazin | D/yield | `bazin` |
 | Gordon | D0(1+g)/(k − g), k > g | `gordon` |
 | DCF | Σ FCF_t/(1+r)^t + FCF_n(1+g)/(r−g)/(1+r)^n − dívida líquida | `dcf2` |
+| Preço médio da carteira | custo das compras ÷ quantidade, em ordem de data; a venda baixa o custo na proporção; desdobramento e bonificação entram com custo zero; outra entrada sem preço deixa o preço médio em branco | `readTrades` (`lib/wallet.ts`) |
 | Inflação implícita | (1+pré)/(1+real) − 1 | `breakevenInflation`, `breakeven` |
 
 ## Antes × depois

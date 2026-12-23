@@ -19,12 +19,15 @@ export type Row = { id: string; owner_id: string; mode: string; name: string; da
  * cada conta só enxerga as próprias linhas, e atualizar uma linha que não existe não dá erro: só não devolve nada.
  */
 export function fakeCloud(rows: Row[] = []) {
-  const state = { rows, down: false, seq: 0, beforeWrite: null as null | (() => void) };
+  const state = { rows, down: false, seq: 0, beforeWrite: null as null | (() => void), beforeRead: null as null | (() => void) };
   const from = () => {
     let op: "select" | "update" | "insert" = "select", body: Partial<Row> = {}, one = false;
     const where: Array<[keyof Row, unknown]> = [];
     const run = async () => {
-      if (op !== "select") { const hook = state.beforeWrite; state.beforeWrite = null; await Promise.resolve(); hook?.(); }
+      const when = op === "select" ? "beforeRead" : "beforeWrite", hook = state[when];
+      state[when] = null;
+      await Promise.resolve();
+      hook?.();
       if (state.down) return { data: null, error: { message: "Failed to fetch" } };
       let hit = state.rows.filter((r) => where.every(([k, v]) => r[k] === v));
       if (op === "update") hit.forEach((r) => Object.assign(r, structuredClone(body)));

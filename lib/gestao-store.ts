@@ -8,7 +8,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { cleanData, emptyData, type Mode, type WorkspaceData } from "./pocket";
 
 export const GESTAO_KEY = "mx-gestao-v1";
-export const MODE_IDS: Mode[] = ["pessoal", "familia", "empresa"];
+const MODE_IDS: Mode[] = ["pessoal", "familia", "empresa"];
 const NAMES: Record<Mode, string> = { pessoal: "Meu bolso", familia: "Bolso da família", empresa: "Minha empresa" };
 
 export type KV = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -66,7 +66,7 @@ const sameData = (a: Space, b: Space) => JSON.stringify(a.data) === JSON.stringi
  */
 export function visible(s: Store | null, userId: string | null): { store: Store; locked: boolean } {
   if (!s) return { store: blankStore(), locked: false };
-  if (s.owner) return s.owner === userId ? { store: s, locked: false } : { store: blankStore(), locked: !userId };
+  if (s.owner) return s.owner === userId ? { store: s, locked: false } : { store: blankStore(), locked: !userId && Object.keys(s.spaces).length > 0 };
   return MODE_IDS.some((m) => s.spaces[m]?.id) ? { store: blankStore(), locked: true } : { store: s, locked: false };
 }
 
@@ -74,18 +74,21 @@ export function visible(s: Store | null, userId: string | null): { store: Store;
  * Junta o registro do navegador com as linhas da conta (da mais recente para a mais antiga), modo a modo.
  * O que precisa subir sai com `pending`; o que precisa de escolha, também com `ask`.
  */
-function reconcile(local: Store | null, rows: CloudRow[], userId: string): { store: Store; conflicts: Conflicts } {
-  const from = local && (!local.owner || local.owner === userId) ? local : blankStore();
+function reconcile(local: Store, rows: CloudRow[], userId: string): { store: Store; conflicts: Conflicts } {
+  // Registro antigo, sem a marca de dono: se tem linhas de alguma conta e nenhuma é desta, é inteiro de outra pessoa
+  const ids = Object.values(local.spaces).flatMap((s) => s.id ?? []);
+  const someoneElse = local.owner ? local.owner !== userId : ids.length > 0 && !ids.some((id) => rows.some((r) => r.id === id));
+  const from = someoneElse ? blankStore() : local;
   const store: Store = { v: 1, mode: from.mode, owner: userId, spaces: {} };
   const conflicts: Conflicts = {};
   for (const m of MODE_IDS) {
     const row = rows.find((r) => r.mode === m);
     const cloud: Space | null = row ? { id: row.id, name: row.name, data: cleanData(m, row.data), savedAt: Date.parse(row.updated_at) || 0 } : null;
     let mine: Space | undefined = from.spaces[m];
-    // Registro antigo com o id de uma linha que não é desta conta: é de outra pessoa
-    if (mine?.id && !local?.owner && !rows.some((r) => r.id === mine!.id)) mine = undefined;
+    // Registro antigo desta conta, com uma linha que não existe mais: foi apagada em outro lugar
+    if (mine?.id && !local.owner && !rows.some((r) => r.id === mine!.id)) mine = undefined;
     // Sem o id de uma linha, ou com pendência, o navegador tem algo que a conta não tem
-    const unsent = !!mine && (!mine.id || !!mine.pending || (!local?.owner && !!cloud && mine.savedAt > cloud.savedAt));
+    const unsent = !!mine && (!mine.id || !!mine.pending || (!local.owner && !!cloud && mine.savedAt > cloud.savedAt));
     if (!mine || !unsent || (cloud && sameData(mine, cloud))) { if (cloud) store.spaces[m] = cloud; continue; }
     const clean = withoutAsk(mine);
     // A conta tem uma versão que este navegador não conhecia: quem decide é a pessoa
@@ -126,7 +129,7 @@ async function sendPending(kv: KV, sb: SupabaseClient, userId: string) {
 export function hasUnsent(kv: KV, userId: string) {
   const s = readStore(kv);
   if (!s || (s.owner && s.owner !== userId)) return false;
-  return Object.values(s.spaces).some((x) => !s.owner || x.pending);
+  return Object.values(s.spaces).some((x) => !s.owner || !x.id || x.pending);
 }
 
 /** Envia as alterações pendentes. Devolve true quando não sobrou nada por enviar. */
@@ -134,9 +137,12 @@ export const saveUnsent = (kv: KV, sb: SupabaseClient, userId: string) => inOrde
 
 /** Ao abrir a página com sessão: junta o navegador com a conta e envia o que faltava. `ok: false` quando a conta não respondeu. */
 export const openAccount = (kv: KV, sb: SupabaseClient, userId: string) => inOrder(async (): Promise<{ ok: boolean; conflicts: Conflicts }> => {
+  if (!readStore(kv)) writeStore(kv, { ...blankStore(), owner: userId });
   const { data, error } = await sb.from("workspaces").select("id,mode,name,data,updated_at").eq("owner_id", userId).order("updated_at", { ascending: false });
   if (error || !data) return { ok: false, conflicts: {} };
-  const { store, conflicts } = reconcile(readStore(kv), data as CloudRow[], userId); // lido agora: pode ter mudado durante a consulta
+  const local = readStore(kv); // lido agora: pode ter mudado durante a consulta
+  if (!local) return { ok: false, conflicts: {} }; // saiu da conta em outra aba: não devolve os dados ao navegador
+  const { store, conflicts } = reconcile(local, data as CloudRow[], userId);
   writeStore(kv, store);
   await sendPending(kv, sb, userId);
   return { ok: true, conflicts };
@@ -151,12 +157,13 @@ export function chooseSpace(kv: KV, mode: Mode, cloud: Space, keep: "local" | "c
 
 /**
  * Aplica uma edição e guarda no navegador. O envio para a conta vem depois, com `saveUnsent`.
+ * Com sessão, o registro passa a ser da conta já na edição, mesmo que ela não responda: outra pessoa não o recebe.
  * A hora da edição sempre passa a da versão editada, mesmo se o relógio de outro aparelho estiver adiantado.
  */
 export function editSpace(kv: KV, userId: string | null, mode: Mode, fn: (d: WorkspaceData) => WorkspaceData, now = Date.now()): Store {
   const { store } = visible(readStore(kv), userId);
   const cur: Space = store.spaces[mode] ?? { name: NAMES[mode], data: emptyData(mode), savedAt: 0 };
-  return writeStore(kv, { ...store, mode, spaces: { ...store.spaces, [mode]: { ...cur, data: fn(cur.data), savedAt: Math.max(now, cur.savedAt + 1), ...(userId ? { pending: true } : {}) } } });
+  return writeStore(kv, { ...store, mode, ...(userId ? { owner: userId } : {}), spaces: { ...store.spaces, [mode]: { ...cur, data: fn(cur.data), savedAt: Math.max(now, cur.savedAt + 1), ...(userId ? { pending: true } : {}) } } });
 }
 
 /** Troca o modo aberto, sem mexer nos dados. */

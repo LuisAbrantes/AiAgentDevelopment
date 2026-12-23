@@ -733,6 +733,26 @@ export function mergeHoldings(cur: Holding[], incoming: Holding[], today = new D
   return { list: out, added, updated };
 }
 
+/**
+ * Junta a carteira com o que veio de um extrato de operações, que só sabe o total de cada código, somando as corretoras.
+ * O código basta para achar o ativo: a corretora varia entre operações e o tipo pode ter sido corrigido depois.
+ * Preço médio calculado pelas compras substitui o anterior. Fica como está (`kept`) o ativo já separado por corretora e
+ * aquele em que o extrato está incompleto.
+ */
+export function mergeTrades(cur: Holding[], read: Pick<TradesRead, "list" | "incomplete">, today = new Date()) {
+  const out = [...cur], kept: string[] = [];
+  let added = 0, updated = 0;
+  for (const h of read.list) {
+    const same = out.flatMap((x, i) => (isRV(x.kind) && strip(x.name) === strip(h.name) ? [i] : []));
+    if (!same.length) { out.push(...registerHoldings([h], today)); added++; continue; }
+    if (same.length > 1 || read.incomplete.includes(h.name)) { kept.push(h.name); continue; }
+    const old = out[same[0]];
+    out[same[0]] = { ...old, qty: h.qty, avgPrice: h.avgPrice ?? old.avgPrice, broker: old.broker ?? h.broker };
+    updated++;
+  }
+  return { list: out, added, updated, kept };
+}
+
 /** Resumo por tipo para a mensagem de importação: "2 ações, 1 FII, 2 Tesouro Direto". */
 export function kindSummary(list: Holding[]) {
   const n = new Map<Kind, number>();
@@ -751,25 +771,21 @@ const CASH_MOVE = /rendimento|dividendo|juros|amortiza|subscri|cessao|direito|re
 export type TradesRead = {
   list: Holding[];
   ops: number; // operações lidas (0: o arquivo não é um extrato de operações)
+  closed: string[]; // códigos em que as saídas zeram as entradas do extrato
   incomplete: string[]; // códigos com saída maior que a quantidade conhecida (extrato não cobre o histórico inteiro)
   undated: boolean; // alguma operação sem data legível: a ordem do arquivo foi mantida
 };
 
-/**
- * Extrato de Negociação (Compra/Venda com preço) ou de Movimentação (Crédito/Débito) da B3:
- * soma as quantidades por código e calcula o preço médio pelas compras (custo médio ponderado,
- * que cai na proporção das vendas). Devolve só o que continua em carteira.
- *
- * As operações são somadas pela data, seja qual for a ordem do arquivo; no mesmo dia, entradas antes de saídas.
- */
-export function readTrades(rows: unknown[][]): TradesRead {
-  const none: TradesRead = { list: [], ops: 0, incomplete: [], undated: false };
+type Op = { tk: string; date: string | null; buy: boolean; q: number; price: number | null; free: boolean; broker: string | null };
+
+/** Operações de uma aba ou tabela, no formato de Negociação (Compra/Venda com preço) ou de Movimentação (Crédito/Débito). */
+function tradeOps(rows: unknown[][]): { format: "negociacao" | "movimentacao"; ops: Op[] } | null {
   const keyOf = (c: unknown) => (typeof c === "string" ? headKey(c) : "");
   const hi = rows.findIndex((r) => {
     const k = r.map(keyOf);
     return (k.includes("tipo de movimentacao") || k.includes("entrada saida")) && k.some((x) => /codigo de negociacao|produto/.test(x));
   });
-  if (hi < 0) return none;
+  if (hi < 0) return null;
   const head = rows[hi].map(keyOf);
   const col = (re: RegExp) => head.findIndex((h) => re.test(h));
   const c = {
@@ -777,8 +793,8 @@ export function readTrades(rows: unknown[][]): TradesRead {
     qty: col(/^quantidade$/), price: col(/^(preco|preco unitario)$/), value: col(/^(valor|valor da operacao)$/), broker: col(/^instituicao$/),
     date: col(/^data( (do|da|de) (negocio|negociacao|pregao|movimentacao|operacao))?$/),
   };
-  if (c.qty < 0 || (c.code < 0 && c.product < 0)) return none;
-  const ops: Array<{ tk: string; date: string | null; buy: boolean; q: number; price: number | null; free: boolean; broker: string | null }> = [];
+  if (c.qty < 0 || (c.code < 0 && c.product < 0)) return null;
+  const ops: Op[] = [];
   for (const r of rows.slice(hi + 1)) {
     const txt = (i: number) => (i >= 0 && r[i] != null ? String(r[i]).trim() : "");
     const raw = (txt(c.code) || txt(c.product)).toUpperCase();
@@ -795,6 +811,20 @@ export function readTrades(rows: unknown[][]): TradesRead {
     const price = brNum(r[c.price]) ?? (() => { const v = brNum(r[c.value]); return v != null ? v / q : null; })();
     ops.push({ tk, date: toIsoDate(r[c.date]), buy, q, price, free: /desdobr|bonifica|fracao/.test(type), broker: txt(c.broker) || null });
   }
+  return { format: c.dir >= 0 ? "movimentacao" : "negociacao", ops };
+}
+
+/**
+ * Extratos de Negociação ou de Movimentação da B3: soma as quantidades por código e calcula o preço médio pelas
+ * compras (custo médio ponderado, que cai na proporção das vendas). Devolve só o que continua em carteira.
+ *
+ * As operações são somadas pela data, seja qual for a ordem do arquivo; no mesmo dia, entradas antes de saídas.
+ */
+export function readTrades(...sheets: unknown[][][]): TradesRead {
+  const reads = sheets.flatMap((rows) => tradeOps(rows) ?? []);
+  // As mesmas compras aparecem nos dois formatos: se vierem juntos, vale o de negociação, que traz os preços
+  const format = reads.some((r) => r.format === "negociacao" && r.ops.length) ? "negociacao" : "movimentacao";
+  const ops = reads.filter((r) => r.format === format).flatMap((r) => r.ops);
   // Sem todas as datas não dá para ordenar: fica a ordem do arquivo, e quem importa é avisado
   const undated = ops.some((o) => !o.date);
   if (!undated) ops.sort((a, b) => a.date!.localeCompare(b.date!) || Number(b.buy) - Number(a.buy));
@@ -803,6 +833,7 @@ export function readTrades(rows: unknown[][]): TradesRead {
   const incomplete = new Set<string>();
   for (const { tk, buy, q, price, free, broker } of ops) {
     const p = pos.get(tk) ?? { qty: 0, cost: 0, noCost: false, broker };
+    if (p.broker !== broker) p.broker = null; // operações em mais de uma corretora
     if (buy) {
       // Bonificação e desdobramento entram sem custo (o preço médio cai). Outra entrada sem preço, como a transferência
       // entre corretoras, deixa o preço médio desconhecido: contar como custo zero mostraria um valor errado.
@@ -820,12 +851,15 @@ export function readTrades(rows: unknown[][]): TradesRead {
     id: uid(), kind: guessKind(tk) ?? "acao", name: tk, qty: Math.round(p.qty * 1e6) / 1e6, value: null,
     avgPrice: p.cost > 0 && !p.noCost ? Math.round((p.cost / p.qty) * 100) / 100 : null, issuer: null, indexer: null, rate: null, maturity: null, broker: p.broker, buyDate: null, invested: null,
   }));
-  return { list, ops: ops.length, incomplete: [...incomplete], undated };
+  const closed = [...pos].filter(([tk, p]) => p.qty <= 0 && !incomplete.has(tk)).map(([tk]) => tk);
+  return { list, ops: ops.length, closed, incomplete: [...incomplete], undated };
 }
 
 /** Aviso para a mensagem de importação; vazio quando não há o que conferir. */
-export function tradesNotice({ incomplete, undated }: Pick<TradesRead, "incomplete" | "undated">) {
+export function tradesNotice({ closed, incomplete, undated }: Pick<TradesRead, "closed" | "incomplete" | "undated">, wallet: Holding[] = []) {
+  const stillListed = closed.filter((tk) => wallet.some((h) => isRV(h.kind) && h.name.toUpperCase() === tk));
   return [
+    stillListed.length && `Pelo extrato, ${stillListed.join(", ")} foi todo vendido, mas continua na sua lista: remova se você não tinha compras de antes do período.`,
     incomplete.length && `Em ${incomplete.join(", ")}, as saídas passam das entradas do extrato: devem faltar compras antigas, então a posição pode estar incompleta. O extrato de Posição traz a quantidade certa.`,
     undated && "Há operações sem data legível, então a ordem das compras e vendas não pôde ser conferida. Confira as quantidades.",
   ].filter(Boolean).join(" ");

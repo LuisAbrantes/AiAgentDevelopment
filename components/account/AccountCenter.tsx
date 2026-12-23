@@ -189,10 +189,10 @@ function SignOut({ supabase, userId }: { supabase: SupabaseClient; userId: strin
   const [ask, setAsk] = useState<Awaited<ReturnType<typeof prepareSignOut>> | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function leave(onlyHere: "manter" | "apagar") {
+  async function leave(choice: "manter" | "apagar") {
     setBusy(true);
     await endSession(supabase);
-    clearAfterSignOut(browserStorage, onlyHere);
+    clearAfterSignOut(browserStorage, choice);
     location.replace("/"); // recarrega a página: o chat aberto guarda a conversa na memória
   }
   async function start() {

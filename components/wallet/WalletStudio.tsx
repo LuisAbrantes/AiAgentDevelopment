@@ -6,8 +6,8 @@ import { buildPortfolio, CLASSES, modelWeights, PROFILES, type ClassKey, type Pr
 import { loadProfile } from "@/lib/investorProfile";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import {
-  CSV_TEMPLATE, INDEXERS, KINDS, classOf, cryptoIdOf, fitReport, fitZone, isRF, isRV, kindLabel, missingInfo, mergeHoldings, kindSummary, parseCsv, rfEstimate, parseSentence, registerHoldings, readTrades, rowsToHoldings, textHoldings, tradesNotice, uid,
-  type Holding, type Indexer, type Kind, type Quality, type TesouroLite, type Valued,
+  CSV_TEMPLATE, INDEXERS, KINDS, classOf, cryptoIdOf, fitReport, fitZone, isRF, isRV, kindLabel, missingInfo, mergeHoldings, mergeTrades, kindSummary, parseCsv, rfEstimate, parseSentence, registerHoldings, readTrades, rowsToHoldings, textHoldings, tradesNotice, uid,
+  type Holding, type Indexer, type Kind, type Quality, type TesouroLite, type TradesRead, type Valued,
 } from "@/lib/wallet";
 import { AllocationRing } from "./AllocationRing";
 import { useMoneyInput } from "@/components/useMoneyInput";
@@ -80,6 +80,13 @@ export function WalletStudio({ cdi, ipca, cdiLive, tesouro, tesouroAsOf }: { cdi
   useEffect(() => { if (loaded) try { localStorage.setItem(LS_H, JSON.stringify(hs)); } catch {} }, [hs, loaded]);
   useEffect(() => { if (loaded) try { localStorage.setItem(LS_B, JSON.stringify(brokers)); } catch {} }, [brokers, loaded]);
   useEffect(() => { if (loaded) try { localStorage.setItem(LS_P, profile); } catch {} }, [profile, loaded]);
+
+  // A pessoa saiu da conta em outra aba e apagou a carteira: esta não pode gravar tudo de volta na próxima edição
+  useEffect(() => {
+    const on = (e: StorageEvent) => { if ((e.key === LS_H || e.key === null) && e.newValue === null) { setHs([]); setBrokers([]); setProfile("moderado"); } };
+    window.addEventListener("storage", on);
+    return () => window.removeEventListener("storage", on);
+  }, []);
 
   // Busca cotações e indicadores quando muda a lista de códigos
   const tickers = useMemo(() => [...new Set(hs.filter((h) => isRV(h.kind)).map((h) => h.name.toUpperCase()))].sort(), [hs]);
@@ -179,15 +186,20 @@ export function WalletStudio({ cdi, ipca, cdiLive, tesouro, tesouroAsOf }: { cdi
   };
 
   /** Arquivos (B3, corretoras): reimportar atualiza as posições em vez de duplicar. */
-  const addFile = (list: Holding[], how: string, notice = "") => {
-    if (!list.length) { setMsg({ ok: false, text: `Não encontrei ativos ${how}. Confira o formato ou use o modelo.` }); return; }
-    const { list: next, added, updated } = mergeHoldings(hs, list);
+  const addFile = (list: Holding[], how: string, trades: TradesRead | null = null) => {
+    const notice = trades ? tradesNotice(trades, hs) : "";
+    if (!list.length) {
+      // Extrato lido, mas tudo foi vendido: dizer isso, e não que o arquivo está errado
+      setMsg({ ok: false, text: trades ? `Li as compras e vendas do extrato, e por elas não sobra nenhum ativo.${notice && ` ${notice}`}` : `Não encontrei ativos ${how}. Confira o formato ou use o modelo.` });
+      return;
+    }
+    const { list: next, added, updated, kept } = trades ? mergeTrades(hs, trades) : { ...mergeHoldings(hs, list), kept: [] };
     setHs(next);
     const rf = list.filter((h) => isRF(h.kind) && h.kind !== "tesouro" && h.rate == null).length;
     const rv = list.filter((h) => isRV(h.kind) && h.avgPrice == null).length;
     const parts = [added && `${added} ${added > 1 ? "novos" : "novo"}`, updated && `${updated} ${updated > 1 ? "atualizados" : "atualizado"} (já estavam na carteira)`].filter(Boolean).join(" e ");
     const todo = [rf && `a taxa contratada de ${rf} ${rf > 1 ? "títulos" : "título"} de renda fixa`, rv && "o preço médio das ações e fundos, se quiser ver o lucro"].filter(Boolean).join(" e ");
-    setMsg({ ok: true, text: `${list.length} ${list.length > 1 ? "ativos lidos" : "ativo lido"} ${how}: ${kindSummary(list)}. ${parts}.${todo ? ` O extrato não traz ${todo}: complete em “Detalhes” na tabela abaixo.` : ""}${notice && ` ${notice}`}` });
+    setMsg({ ok: true, text: `${list.length} ${list.length > 1 ? "ativos lidos" : "ativo lido"} ${how}: ${kindSummary(list)}.${parts && ` ${parts}.`}${kept.length ? ` Mantive ${kept.join(", ")} como já estava na sua lista: o extrato só traz o total de todas as corretoras ou está incompleto.` : ""}${todo ? ` O extrato não traz ${todo}: complete em “Detalhes” na tabela abaixo.` : ""}${notice && ` ${notice}`}` });
   };
 
   const B3_SHEET = /^(acoes|renda fixa|tesouro direto|fundo de investimento)$/i;
@@ -195,21 +207,17 @@ export function WalletStudio({ cdi, ipca, cdiLive, tesouro, tesouroAsOf }: { cdi
   /** Posição (abas Ações, Renda Fixa...) e, se não houver, extratos de negociação ou movimentação. */
   const fromSheets = (sheets: Array<{ sheet: string; data: unknown[][] }>) => {
     const pos = sheets.flatMap((s) => rowsToHoldings(s.data, s.sheet));
-    if (pos.length) return { list: pos, how: "", notice: "", sold: "" };
-    const reads = sheets.map((s) => readTrades(s.data));
-    const list = reads.flatMap((r) => r.list);
-    const notice = tradesNotice({ incomplete: [...new Set(reads.flatMap((r) => r.incomplete))], undated: reads.some((r) => r.undated) });
-    // Extrato lido, mas tudo foi vendido: dizer isso, e não que o arquivo está errado
-    const sold = !list.length && reads.some((r) => r.ops) ? `Li as compras e vendas do extrato, mas nenhum ativo continua na carteira.${notice && ` ${notice}`}` : "";
-    return { list, how: list.length ? " (montada pelas compras e vendas do extrato; confira as quantidades)" : "", notice, sold };
+    if (pos.length) return { list: pos, how: "", trades: null };
+    const read = readTrades(...sheets.map((s) => s.data));
+    return { list: read.list, how: read.list.length ? " (montada pelas compras e vendas do extrato; confira as quantidades)" : "", trades: read.ops ? read : null };
   };
   async function readSheets(f: Blob, origin: string) {
     const { default: readXlsxFile } = await import("read-excel-file/browser");
     const sheets = (await readXlsxFile(f)) as Array<{ sheet: string; data: unknown[][] }>;
     const b3 = sheets.some((s) => B3_SHEET.test(plain(s.sheet)) || /movimenta|negocia/i.test(plain(s.sheet)));
-    const { list, how, notice, sold } = fromSheets(sheets);
-    if (!list.length) { setMsg({ ok: false, text: sold || noneMsg(sheets.map((s) => s.sheet)) }); return; }
-    addFile(list, `${b3 ? "do extrato da B3" : "da planilha"}${origin}${how}`, notice);
+    const { list, how, trades } = fromSheets(sheets);
+    if (!list.length && !trades) { setMsg({ ok: false, text: noneMsg(sheets.map((s) => s.sheet)) }); return; }
+    addFile(list, `${b3 ? "do extrato da B3" : "da planilha"}${origin}${how}`, trades);
   }
   const noneMsg = (names: string[]) =>
     `Não encontrei posições nesse arquivo${names.length ? ` (abas lidas: ${names.slice(0, 6).join(", ")})` : ""}. Na Área do Investidor da B3, use Extratos > Posição (ou Negociação/Movimentação) e baixe em Excel. Se preferir, escreva os ativos na aba “Escrever”.`;
@@ -223,17 +231,15 @@ export function WalletStudio({ cdi, ipca, cdiLive, tesouro, tesouroAsOf }: { cdi
         const { sections, lines } = await readPdf(f);
         if (!lines.length) { setMsg({ ok: false, text: "Esse PDF não tem texto (parece uma imagem escaneada). Baixe o extrato em Excel (.xlsx) na Área do Investidor da B3." }); return; }
         const b3 = sections.some((s) => B3_SHEET.test(plain(s.sheet))) || lines.some((l) => /\bB3\b|[ÁA]rea do Investidor/i.test(l));
-        const trades = fromSheets(sections);
-        let { list, how } = trades;
-        if (trades.sold) { setMsg({ ok: false, text: trades.sold }); return; }
-        if (!list.length) { list = textHoldings(lines); how = list.length ? " (lido linha a linha; confira as quantidades)" : ""; }
-        if (!list.length) { setMsg({ ok: false, text: noneMsg([]) }); return; }
-        addFile(list, `${b3 ? "do PDF da B3" : "do PDF"}${how}`, trades.notice);
+        const { trades, ...found } = fromSheets(sections);
+        let { list, how } = found;
+        if (!list.length && !trades) { list = textHoldings(lines); how = list.length ? " (lido linha a linha; confira as quantidades)" : ""; }
+        if (!list.length && !trades) { setMsg({ ok: false, text: noneMsg([]) }); return; }
+        addFile(list, `${b3 ? "do PDF da B3" : "do PDF"}${how}`, trades);
       } else if (/\.(csv|txt|tsv)$/i.test(f.name)) {
         const rows = parseCsv(await f.text());
-        const { list, how, notice, sold } = fromSheets([{ sheet: "", data: rows }]);
-        if (sold) { setMsg({ ok: false, text: sold }); return; }
-        addFile(list, `do arquivo${how}`, notice);
+        const { list, how, trades } = fromSheets([{ sheet: "", data: rows }]);
+        addFile(list, `do arquivo${how}`, trades);
       } else setMsg({ ok: false, text: "Use um arquivo .xlsx (Excel), .pdf ou .csv." });
     } catch { setMsg({ ok: false, text: "Não consegui ler esse arquivo. Tente exportar de novo ou use o modelo CSV." }); }
     finally { setBusy(false); }

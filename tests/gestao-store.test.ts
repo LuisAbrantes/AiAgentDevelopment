@@ -171,7 +171,7 @@ test("quem edita sem poder ver os dados de outra conta começa do zero, sem mist
   for (const user of [null, BIA]) {
     const kv = fakeStorage(local({ pessoal: space(500, 10, { id: "a1" }), familia: space(70, 10) }, { owner: ANA }));
     const s = editSpace(kv, user, "pessoal", setReserve(5));
-    assert.equal(s.owner, undefined);
+    assert.equal(s.owner, user ?? undefined);
     assert.deepEqual(Object.keys(s.spaces), ["pessoal"]);
     assert.equal(s.spaces.pessoal!.id, undefined);
   }
@@ -184,4 +184,50 @@ test("dados apagados do navegador durante o envio não voltam", async () => {
   cloud.beforeWrite = () => kv.removeItem(GESTAO_KEY);
   await saveUnsent(kv, cloud.sb, ANA);
   assert.equal(kv.getItem(GESTAO_KEY), null);
+});
+
+test("editou logada, com a conta fora do ar, e a sessão expirou: a próxima pessoa não recebe a edição", async () => {
+  const kv = fakeStorage(), cloud = fakeCloud();
+  cloud.down = true;
+  await openAccount(kv, cloud.sb, ANA);
+  editSpace(kv, ANA, "pessoal", setReserve(42));
+  cloud.down = false;
+  assert.equal(visible(readStore(kv), null).locked, true);
+  await openAccount(kv, cloud.sb, BIA);
+  assert.deepEqual([cloud.rows, readStore(kv)!.spaces], [[], {}]);
+});
+
+test("editou logada, com a conta fora do ar: na próxima visita da mesma pessoa, sobe", async () => {
+  const kv = fakeStorage(), cloud = fakeCloud();
+  cloud.down = true;
+  await openAccount(kv, cloud.sb, ANA);
+  editSpace(kv, ANA, "pessoal", setReserve(42));
+  cloud.down = false;
+  await openAccount(kv, cloud.sb, ANA);
+  assert.deepEqual(reserves(cloud.rows), [[ANA, "pessoal", 42]]);
+});
+
+test("registro antigo com algum espaço de outra conta: nenhum espaço dele vai para quem entrou", async () => {
+  const old = () => fakeStorage(local({ pessoal: space(500, 20, { id: "a1" }), familia: space(70, 20) }));
+  const bia = old(), c1 = fakeCloud([row("a1", ANA, 900, 10)]);
+  await openAccount(bia, c1.sb, BIA);
+  assert.deepEqual([readStore(bia)!.spaces, reserves(c1.rows)], [{}, [[ANA, "pessoal", 900]]]);
+  const ana = old(), c2 = fakeCloud([row("a1", ANA, 900, 10)]); // a dona do registro não perde o que não tinha subido
+  await openAccount(ana, c2.sb, ANA);
+  assert.deepEqual(reserves(c2.rows), [[ANA, "familia", 70], [ANA, "pessoal", 500]]);
+});
+
+test("saiu da conta em outra aba enquanto esta abria: os dados não voltam para o navegador", async () => {
+  for (const init of [{}, local({ pessoal: space(500, 20, { id: "a1" }) }, { owner: ANA })]) {
+    const kv = fakeStorage(init), cloud = fakeCloud([row("a1", ANA, 900, 10)]);
+    cloud.beforeRead = () => kv.removeItem(GESTAO_KEY);
+    assert.equal((await openAccount(kv, cloud.sb, ANA)).ok, false);
+    assert.equal(kv.getItem(GESTAO_KEY), null);
+  }
+});
+
+test("conta que abriu vazia não bloqueia o painel de quem usa sem entrar", async () => {
+  const kv = fakeStorage();
+  await openAccount(kv, fakeCloud().sb, ANA);
+  assert.deepEqual(visible(readStore(kv), null), { store: { v: 1, mode: "pessoal", spaces: {} }, locked: false });
 });

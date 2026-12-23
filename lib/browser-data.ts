@@ -3,7 +3,7 @@
  * Chave nova: classifique aqui (há um teste que falha se faltar) e descreva em app/privacidade.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { hasUnsent, openAccount, type KV } from "./gestao-store";
+import { GESTAO_KEY, hasUnsent, openAccount, type KV } from "./gestao-store";
 
 type Group =
   | "conta" // cópia do que está na conta
@@ -14,7 +14,7 @@ type Group =
   | "preferencia"; // ajustes e avisos já vistos, sem dado pessoal
 
 export const BROWSER_KEYS: Record<string, Group> = {
-  "mx-gestao-v1": "conta",
+  [GESTAO_KEY]: "conta",
   "mx-wallet-v1": "so-aqui",
   "mx-brokers-v1": "so-aqui",
   "mx-wallet-profile": "so-aqui",
@@ -34,7 +34,7 @@ function clear(kv: KV, groups: Group[]) {
 }
 
 /** Depois de sair da conta: a Gestão sai do navegador; carteira e conversas, só se a pessoa pediu. */
-export const clearAfterSignOut = (kv: KV, onlyHere: "manter" | "apagar") => clear(kv, onlyHere === "apagar" ? ["conta", "so-aqui"] : ["conta"]);
+export const clearAfterSignOut = (kv: KV, choice: "manter" | "apagar") => clear(kv, choice === "apagar" ? ["conta", "so-aqui"] : ["conta"]);
 
 /** Depois de excluir a conta: ficam as preferências e a inscrição da newsletter, que é separada da conta. */
 export const clearAfterDeletion = (kv: KV) => clear(kv, ["conta", "so-aqui", "estudo", "aceite"]);
@@ -51,7 +51,7 @@ export async function prepareSignOut(kv: KV, sb: SupabaseClient, userId: string)
       return (Array.isArray(v) ? v : Array.isArray(v?.list) ? v.list : []).length > 0;
     } catch { return false; }
   };
-  return { unsent: hasUnsent(kv, userId), onlyHere: ["mx-wallet-v1", "mx-brokers-v1", "mx-finagent-v1"].some(filled) };
+  return { unsent: hasUnsent(kv, userId), onlyHere: Object.keys(BROWSER_KEYS).some((k) => BROWSER_KEYS[k] === "so-aqui" && filled(k)) };
 }
 
 const memory = new Map<string, string>();

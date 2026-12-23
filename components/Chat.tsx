@@ -61,7 +61,13 @@ export function Chat({ compact = false }: { compact?: boolean }) {
     };
     load();
     setLoaded(true);
-    const onStorage = (e: StorageEvent) => { if (e.key === KEY && !abortRef.current) load(); };
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== KEY && e.key !== null) return;
+      // Apagado em outra aba (sair ou excluir a conta): interrompe a resposta, que gravaria a conversa de volta
+      if (e.newValue === null) abortRef.current?.abort();
+      else if (abortRef.current) return;
+      load();
+    };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, []);

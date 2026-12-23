@@ -5,7 +5,7 @@
 export type ChatTurn = { role: "user" | "assistant"; content: string };
 
 /** Mensagens que seguem com a pergunta, contando com ela. */
-export const MAX_TURNS = 20;
+const MAX_TURNS = 20;
 /** Tamanho máximo de cada mensagem que segue para a IA. */
 export const MAX_CHARS = 8000;
 /** Tamanho máximo de uma pergunta no campo do chat. */
