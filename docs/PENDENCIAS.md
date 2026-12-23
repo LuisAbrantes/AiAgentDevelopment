@@ -21,6 +21,7 @@ Ver `AUDITORIA_FINANCEIRA.md` (itens 1–12). Em 17/12/2026:
 ## ⚖️ Requer avaliação jurídica profissional
 - Uso de "Consultoria financeira" no slogan, na página inicial e na descrição do site: consultoria de valores mobiliários exige registro na CVM (Resolução CVM 19/2021). O site já declara caráter educacional; avaliar a redação.
 - Política de reembolso e termos sem os dados do fornecedor (Decreto 7.962/2013, CDC).
+- Política de Privacidade, dados no navegador (23/12/2026): o texto não diz que, ao sair da conta, a Gestão é apagada do navegador e a pessoa escolhe se apaga a carteira e as conversas; nem que excluir a conta apaga também a carteira, as conversas e o progresso dos estudos. O prazo das conversas ("até você usar Limpar conversa") ficou incompleto.
 
 ## ❌ Pendente (próximos ciclos)
 - Curva de juros: diferenciar Tesouro × DI futuro × zero-cupom; interpolação de vértices.

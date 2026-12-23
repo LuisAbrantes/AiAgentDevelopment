@@ -103,11 +103,11 @@ A lista de séries, endpoints e periodicidade de cada fonte está em `docs/FONTE
 |---|---|---|---|
 | `profiles` | migrações 001 e 003 | gatilho `handle_new_user`, `/auth/callback`, `AccountCenter` | `AccountCenter`, `Gestao` |
 | `investor_profiles` | 002 | `lib/investorProfile.ts` | `PortfolioBuilder`, `WalletStudio`, `AccountCenter` |
-| `workspaces` | 003 | `components/gestao/Gestao.tsx` | `Gestao`, `AccountCenter` |
+| `workspaces` | 003 | `lib/gestao-store.ts` | `Gestao`, `AccountCenter` |
 | `newsletter_subscribers` | 001 | `lib/subscribers.ts`, com a chave `service_role` | ninguém ainda |
 | `market_snapshots` | 005 | `lib/snapshots.ts` | os módulos de dados, quando a fonte cai |
 | bucket `avatars` | 004 | `AccountCenter`, `/api/conta/excluir` | público |
-| `localStorage` | navegador | carteira e dados da `/gestao` de quem não entrou, preferências | o próprio navegador |
+| `localStorage` | navegador | `lib/browser-data.ts` classifica cada chave e define o que sai ao sair ou excluir a conta | carteira, conversas, dados da `/gestao` (com a conta dona), progresso e preferências |
 
 - **Migrações:** `scripts/migrate.mjs` roda antes de todo build e executa todos os arquivos `.sql` em ordem. Não há
   tabela de controle; a segurança vem de os arquivos serem idempotentes. Uma migração que falha só gera aviso no

@@ -56,7 +56,7 @@ Testes: `tests/*.test.ts`, com o test runner do Node e `tsx`. A rota do chat é 
 | `content/` | Textos e catálogos editáveis: cursos, glossário, produtos, radar, contatos |
 | `supabase/migrations/` | Esquema do banco e políticas RLS |
 | `scripts/` | `migrate.mjs` (migrações no build) e `copy-pdf-worker.mjs` |
-| `tests/` | Testes da matemática financeira, calendário, perfil e cancelamento da newsletter |
+| `tests/` | Testes de `lib/` (finanças, carteira, Gestão, dados do navegador) e da rota do chat |
 | `docs/` | Documentação: veja o índice abaixo |
 
 O mapa completo, com cada rota, cada módulo e o fluxo do FinAgent, está em `docs/ARQUITETURA.md`. Leia antes de
