@@ -17,7 +17,8 @@ Fontes externas ──► lib/ (busca, valida, calcula) ──► app/ (páginas
 - **Regra central:** nenhuma função inventa número. Toda leitura externa devolve `Result<T>`
   (`{ ok: true, data, source, fetchedAt }` ou `{ ok: false, error, source }`, definido em `lib/market.ts`).
 - **Login é opcional.** Todas as páginas são públicas. Quem entra ganha perfil salvo, carteira e áreas de
-  trabalho no Supabase; sem login, os dados ficam no `localStorage` do navegador.
+  trabalho no Supabase; sem login, os dados ficam no `localStorage` do navegador. A junção entre os dois e o que conta
+  como "salvo" ficam em `lib/gestao-store.ts`.
 
 ## Páginas
 

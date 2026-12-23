@@ -6,21 +6,20 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { Num, parseBR } from "@/components/tools/kit";
 import {
-  BUSINESS_CATEGORIES, CATEGORIES, applyAll, cleanData, diagnose, emptyData, grade, payoffMonths, uid,
+  BUSINESS_CATEGORIES, CATEGORIES, applyAll, diagnose, emptyData, grade, payoffMonths, uid,
   type Action, type Diagnosis, type Mode, type WorkspaceData,
 } from "@/lib/pocket";
 import { useMoneyInput } from "@/components/useMoneyInput";
+import { browserStorage } from "@/lib/browser-data";
+import { GESTAO_KEY, chooseSpace, editSpace, openAccount, pickMode, readStore, saveUnsent, visible, type Conflicts, type Space, type Store } from "@/lib/gestao-store";
 
-const KEY = "mx-gestao-v1";
 const MODES: Array<{ id: Mode; label: string; hint: string }> = [
   { id: "pessoal", label: "Pessoal", hint: "O seu dinheiro" },
   { id: "familia", label: "Família", hint: "A casa toda" },
   { id: "empresa", label: "Empresa", hint: "MEI ou PME" },
 ];
-const NAMES: Record<Mode, string> = { pessoal: "Meu bolso", familia: "Bolso da família", empresa: "Minha empresa" };
-type Space = { id?: string; name: string; data: WorkspaceData; savedAt: number };
-type Store = { v: 1; mode: Mode; spaces: Partial<Record<Mode, Space>> };
-type Sync = "local" | "saving" | "cloud" | "error" | "offline";
+/** opening: conferindo a conta; ask: há duas versões e a pessoa precisa escolher */
+type Sync = "local" | "opening" | "saving" | "cloud" | "error" | "offline" | "ask";
 
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const R$ = (v: number) => (Number.isFinite(v) ? brl.format(v) : "—");
@@ -32,123 +31,163 @@ function blank(mode: Mode): WorkspaceData {
   return { ...d, incomes: [], expenses: [], debts: [], goals: [], members: [], reserve: 0,
     business: { revenue: 0, variablePct: 0, taxPct: 0, proLabore: 0, cash: 0, receivableDays: 0, payableDays: 0, mixesAccounts: false } };
 }
-function readLocal(): Store | null {
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (!raw || raw.v !== 1 || !MODES.some((m) => m.id === raw.mode)) return null;
-    const spaces: Store["spaces"] = {};
-    for (const m of MODES) {
-      const s = raw.spaces?.[m.id];
-      if (s) spaces[m.id] = { id: typeof s.id === "string" ? s.id : undefined, name: String(s.name ?? NAMES[m.id]).slice(0, 60), data: cleanData(m.id, s.data), savedAt: Number(s.savedAt) || 0 };
-    }
-    return { v: 1, mode: raw.mode, spaces };
-  } catch { return null; }
+const kv = browserStorage;
+/** Situação do que está no navegador em relação à conta, pelo que o banco confirmou. */
+function syncOf(s: Store): Sync {
+  const spaces = Object.values(s.spaces);
+  return spaces.some((x) => x.pending && !x.ask) ? "error" : spaces.some((x) => x.ask) ? "ask" : "cloud";
 }
 
 export function Gestao() {
   const [store, setStore] = useState<Store | null>(null);
+  const [locked, setLocked] = useState(false);
+  const [conflicts, setConflicts] = useState<Conflicts>({});
   const [sb, setSb] = useState<SupabaseClient | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [sync, setSync] = useState<Sync>("local");
   const [savedAt, setSavedAt] = useState<number | null>(null);
-  // Um temporizador por modo: editar outro modo não cancela o salvamento pendente deste
-  const timers = useRef<Partial<Record<Mode, ReturnType<typeof setTimeout>>>>({});
-  const tableOk = useRef(true);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const opened = useRef(false); // a conta já foi conferida nesta visita
 
-  // Carrega do navegador e, se houver conta, do banco (o mais recente vence)
-  useEffect(() => {
-    let local = readLocal();
-    const start = local ?? { v: 1 as const, mode: "pessoal" as Mode, spaces: {} };
-    setStore(start);
-    const client = supabaseBrowser();
-    if (!client) return;
-    setSb(client);
-    (async () => {
-      const { data: s } = await client.auth.getSession();
-      const u = s.session?.user;
-      if (!u) return;
-      setUserId(u.id);
-      const [ws, prof] = await Promise.all([
-        client.from("workspaces").select("id,mode,name,data,updated_at").eq("owner_id", u.id).order("updated_at", { ascending: false }),
-        local ? Promise.resolve(null) : client.from("profiles").select("default_mode").eq("id", u.id).maybeSingle(),
-      ]);
-      if (ws.error) { tableOk.current = false; setSync("offline"); return; }
-      local = readLocal() ?? start;
-      const next: Store = { ...local, spaces: { ...local.spaces } };
-      const seen = new Set<string>();
-      for (const row of ws.data ?? []) { // do mais recente para o mais antigo: vale o primeiro de cada modo
-        const m = row.mode as Mode;
-        if (seen.has(m) || !MODES.some((x) => x.id === m)) continue;
-        seen.add(m);
-        const cur = next.spaces[m], t = Date.parse(row.updated_at) || 0;
-        if (!cur || t > cur.savedAt) next.spaces[m] = { id: row.id, name: row.name, data: cleanData(m, row.data), savedAt: t };
-        else if (!cur.id) next.spaces[m] = { ...cur, id: row.id };
-      }
-      const dm = (prof as { data?: { default_mode?: string } } | null)?.data?.default_mode;
-      if (dm && MODES.some((x) => x.id === dm)) next.mode = dm as Mode;
-      setStore(next);
-      setSync("cloud");
-    })();
+  const show = useCallback((uid: string | null) => {
+    const v = visible(readStore(kv), uid);
+    setStore(v.store); setLocked(v.locked);
+    return v;
   }, []);
 
-  const persistCloud = useCallback(async (mode: Mode, space: Space) => {
-    if (!sb || !userId || !tableOk.current) return;
+  /** Mostra o que é de quem está usando e, com sessão, junta com a conta. */
+  const boot = useCallback(async () => {
+    const client = supabaseBrowser();
+    // Dados de uma conta só aparecem depois de conferir a sessão
+    if (!client || !visible(readStore(kv), null).locked) show(null);
+    if (!client) return;
+    setSb(client);
+    const { data } = await client.auth.getSession();
+    const uid = data.session?.user.id ?? null;
+    setUserId(uid);
+    opened.current = false;
+    if (!uid) { setConflicts({}); setSync("local"); show(null); return; }
+    setSync("opening");
+    const local = readStore(kv);
+    if (!visible(local, uid).locked) show(uid);
+    const [r, prof] = await Promise.all([
+      openAccount(kv, client, uid),
+      local ? null : client.from("profiles").select("default_mode").eq("id", uid).maybeSingle(),
+    ]);
+    const dm = (prof?.data as { default_mode?: Mode } | null | undefined)?.default_mode;
+    if (dm && MODES.some((x) => x.id === dm)) pickMode(kv, dm);
+    opened.current = r.ok;
+    setConflicts(r.conflicts);
+    const v = show(uid);
+    setSync(r.ok ? syncOf(v.store) : "offline");
+  }, [show]);
+
+  useEffect(() => { void boot(); }, [boot]);
+
+  // Outra aba editou, entrou ou saiu da conta
+  useEffect(() => {
+    const on = (e: StorageEvent) => {
+      if (e.key !== GESTAO_KEY && e.key !== null) return;
+      const s = readStore(kv);
+      if (!s || (s.owner ?? null) !== userId) void boot(); else show(userId);
+    };
+    window.addEventListener("storage", on);
+    return () => window.removeEventListener("storage", on);
+  }, [boot, show, userId]);
+
+  const send = useCallback(async () => {
+    timer.current = undefined;
+    if (!sb || !userId) return;
+    if (!opened.current) { await boot(); return; } // a conta não respondeu antes: tenta de novo
+    await saveUnsent(kv, sb, userId);
+    const v = show(userId);
+    if (timer.current) return; // houve outra edição durante o envio: segue "salvando"
+    const now = syncOf(v.store);
+    setSync(now);
+    if (now === "cloud") setSavedAt(Date.now());
+  }, [boot, sb, show, userId]);
+
+  const update = (mode: Mode, fn: (d: WorkspaceData) => WorkspaceData) => {
+    setStore(editSpace(kv, userId, mode, fn));
+    if (!userId) { setSavedAt(Date.now()); return; }
     setSync("saving");
-    const row = { name: space.name, mode, data: space.data, updated_at: new Date(space.savedAt).toISOString() };
-    const res = space.id
-      ? await sb.from("workspaces").update(row).eq("id", space.id).eq("owner_id", userId).select("id").maybeSingle()
-      : await sb.from("workspaces").insert({ ...row, owner_id: userId }).select("id").single();
-    if (res.error) { setSync("error"); return; }
-    if (!space.id && res.data?.id) {
-      setStore((s) => {
-        if (!s) return s;
-        const cur = s.spaces[mode];
-        const n = { ...s, spaces: { ...s.spaces, [mode]: cur ? { ...cur, id: res.data!.id as string } : cur } };
-        try { localStorage.setItem(KEY, JSON.stringify(n)); } catch {}
-        return n;
-      });
-    }
-    setSync("cloud");
-    setSavedAt(Date.now());
-  }, [sb, userId]);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(send, 1200);
+  };
 
-  const update = useCallback((mode: Mode, fn: (d: WorkspaceData) => WorkspaceData) => {
-    setStore((s) => {
-      if (!s) return s;
-      const cur = s.spaces[mode] ?? { name: NAMES[mode], data: emptyData(mode), savedAt: 0 };
-      const space: Space = { ...cur, data: fn(cur.data), savedAt: Date.now() };
-      const n = { ...s, spaces: { ...s.spaces, [mode]: space } };
-      try { localStorage.setItem(KEY, JSON.stringify(n)); } catch {}
-      clearTimeout(timers.current[mode]);
-      timers.current[mode] = setTimeout(() => persistCloud(mode, space), 1200);
-      if (!userId) setSavedAt(Date.now());
-      return n;
-    });
-  }, [persistCloud, userId]);
-
-  const setMode = (m: Mode) => setStore((s) => {
-    if (!s) return s;
-    const n = { ...s, mode: m };
-    try { localStorage.setItem(KEY, JSON.stringify(n)); } catch {}
-    return n;
-  });
+  const choose = (mode: Mode, cloud: Space, keep: "local" | "cloud") => {
+    chooseSpace(kv, mode, cloud, keep);
+    show(userId);
+    setSync("saving");
+    void send();
+  };
 
   if (!store) return <div className="gx-loading card" aria-busy="true"><p className="dim">Preparando o seu painel...</p></div>;
+  if (locked) return <Locked signedIn={Boolean(userId)} onRetry={boot} onDiscard={() => { kv.removeItem(GESTAO_KEY); show(null); }} />;
   const mode = store.mode;
-  const data = store.spaces[mode]?.data ?? null;
+  const space = store.spaces[mode];
+  const other = space?.ask ? conflicts[mode] : undefined;
 
   return (
     <div className="gx">
       <div className="gx-bar">
-        <ModePicker mode={mode} onChange={setMode} />
+        <ModePicker mode={mode} onChange={(m) => { pickMode(kv, m); show(userId); }} />
         <SyncBadge sync={sync} userId={userId} savedAt={savedAt} hasSb={Boolean(sb)} />
       </div>
-      {data ? (
-        <Workspace key={mode} mode={mode} data={data} onChange={(fn) => update(mode, fn)}
+      {space && other ? (
+        <Choice mode={mode} mine={space} cloud={other} onPick={(keep) => choose(mode, other, keep)} />
+      ) : space ? (
+        <Workspace key={mode} mode={mode} data={space.data} onChange={(fn) => update(mode, fn)}
           onReset={(kind) => update(mode, () => (kind === "exemplo" ? emptyData(mode) : blank(mode)))} />
       ) : (
         <Start mode={mode} onPick={(kind) => update(mode, () => (kind === "exemplo" ? emptyData(mode) : blank(mode)))} />
       )}
+    </div>
+  );
+}
+
+/** Há dados de uma conta neste navegador e não dá para confirmar que são de quem está usando. */
+function Locked({ signedIn, onRetry, onDiscard }: { signedIn: boolean; onRetry: () => void; onDiscard: () => void }) {
+  if (signedIn) return (
+    <div className="card gx-start">
+      <h2>Não foi possível abrir a sua conta agora</h2>
+      <p className="dim">Os seus números continuam guardados. Confira a conexão e tente de novo.</p>
+      <div className="btn-row"><button type="button" className="btn btn-primary" onClick={onRetry}>Tentar de novo</button></div>
+    </div>
+  );
+  return (
+    <div className="card gx-start">
+      <h2>Entre para ver este painel</h2>
+      <p className="dim">Os números guardados neste navegador são de uma conta. Se a conta é sua, entre para continuar.</p>
+      <div className="btn-row">
+        <Link className="btn btn-primary" href="/entrar?next=/gestao">Entrar</Link>
+        <button type="button" className="btn btn-ghost" onClick={() => {
+          if (confirm("Os números guardados neste navegador serão apagados, inclusive alterações que ainda não foram para a conta. O que já está na conta continua lá. Continuar?")) onDiscard();
+        }}>Começar sem entrar</button>
+      </div>
+    </div>
+  );
+}
+
+function Choice({ mode, mine, cloud, onPick }: { mode: Mode; mine: Space; cloud: Space; onPick: (keep: "local" | "cloud") => void }) {
+  const sum = (l: Array<{ amount: number }>) => l.reduce((t, x) => t + x.amount, 0);
+  const line = ({ data: d, savedAt }: Space) => {
+    const nums = mode === "empresa" ? `faturamento de ${R$(d.business.revenue)}, caixa de ${R$(d.business.cash)}`
+      : `renda de ${R$(sum(d.incomes))}, gastos de ${R$(sum(d.expenses))}, reserva de ${R$(d.reserve)}`;
+    return `${savedAt ? `alterada em ${new Date(savedAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}, ` : ""}${nums}`;
+  };
+  return (
+    <div className="card gx-start">
+      <h2>Qual versão você quer manter?</h2>
+      <p className="dim">Os números do modo {MODES.find((m) => m.id === mode)!.label} neste navegador são diferentes dos que estão na sua conta. A versão que você não escolher será apagada.</p>
+      <ul>
+        <li><strong>Neste navegador:</strong> {line(mine)}.</li>
+        <li><strong>Na sua conta:</strong> {line(cloud)}.</li>
+      </ul>
+      <div className="btn-row">
+        <button type="button" className="btn btn-primary" onClick={() => onPick("local")}>Manter a deste navegador</button>
+        <button type="button" className="btn btn-ghost" onClick={() => onPick("cloud")}>Manter a da conta</button>
+      </div>
     </div>
   );
 }
@@ -185,10 +224,11 @@ function ModeIcon({ mode }: { mode: Mode }) {
 function SyncBadge({ sync, userId, savedAt, hasSb }: { sync: Sync; userId: string | null; savedAt: number | null; hasSb: boolean }) {
   const time = savedAt ? new Date(savedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : null;
   const text = !userId ? (time ? `Salvo neste navegador às ${time}` : "Salvo só neste navegador")
+    : sync === "opening" ? "Conferindo a sua conta..." : sync === "ask" ? "Escolha qual versão manter para salvar na sua conta"
     : sync === "saving" ? "Salvando na sua conta..." : sync === "error" ? "Não foi possível salvar na conta; seguimos salvando neste navegador"
-    : sync === "offline" ? "Salvando neste navegador (a nuvem ainda não está pronta)" : time ? `Salvo na sua conta às ${time}` : "Sincronizado com a sua conta";
+    : sync === "offline" ? "Salvo só neste navegador; não foi possível falar com a sua conta" : time ? `Salvo na sua conta às ${time}` : "Sincronizado com a sua conta";
   return (
-    <p className={`gx-sync is-${userId ? sync : "local"}`} role="status" aria-live="polite">
+    <p className={`gx-sync is-${!userId ? "local" : sync === "opening" ? "saving" : sync === "ask" ? "error" : sync}`} role="status" aria-live="polite">
       <span className="gx-dot" aria-hidden />{text}
       {!userId && hasSb && <> · <Link href="/entrar?next=/gestao">Entre para guardar na nuvem</Link></>}
     </p>
