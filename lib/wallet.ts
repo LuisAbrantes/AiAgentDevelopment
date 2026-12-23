@@ -7,7 +7,7 @@
 import { CLASSES, assumptions, portfolioStats, type ClassKey, type ProfileId } from "./portfolio";
 import { irRate } from "./tools";
 import { cdiPctAnnual, cdiPctFor } from "./finance";
-import { IR5, ir5Alcanca, ir5Rate } from "./ir-isentos";
+import { IR5, IR5_INICIO, ir5Alcanca, ir5Rate } from "./ir-isentos";
 
 const isoToday = (d: Date) => new Date(d.getTime() - 3 * 3600e3).toISOString().slice(0, 10);
 
@@ -32,6 +32,7 @@ export type Holding = {
   incentivada?: boolean; // debênture incentivada (isenta de IR para pessoa física)
   avgPrice?: number | null; // preço médio de compra (bolsa e cripto)
   buyDate?: string | null; // ISO aaaa-mm-dd: data da compra ou da aplicação
+  addedAt?: string; // ISO aaaa-mm-dd: dia em que entrou na carteira (ausente nas salvas antes de este campo existir)
   invested?: number | null; // valor aplicado (renda fixa, fundos)
 };
 
@@ -64,11 +65,18 @@ const exemptKind = (h: Pick<Holding, "kind" | "incentivada">) => ["lci", "lca", 
  * Alíquota fixa de IR da posição, ou null quando segue a tabela regressiva.
  * Lei 15.588/2026: LCI, LCA, CRI e CRA emitidas a partir de 1º/01/2027 pagam 5%. A data da aplicação faz as vezes
  * da data de emissão (compra no secundário de um título antigo segue isenta, mas a carteira não sabe a emissão).
+ * Sem a data da aplicação, vale o dia em que a posição foi cadastrada: quem já estava na carteira antes de 2027 é um
+ * título antigo e segue isento. Posição sem dia de cadastro foi salva antes de o site guardar esse dia (dezembro de 2026).
  */
-export function fixedTaxRate(h: Pick<Holding, "kind" | "incentivada"> & { buyDate?: string | null }, today = new Date()): number | null {
+export function fixedTaxRate(h: TaxInfo): number | null {
   if (!exemptKind(h)) return null;
-  return ir5Alcanca(h.kind) ? ir5Rate(h.buyDate, today) : 0;
+  if (!ir5Alcanca(h.kind)) return 0;
+  const since = h.buyDate || h.addedAt;
+  return since ? ir5Rate(since) : 0;
 }
+type TaxInfo = Pick<Holding, "kind" | "incentivada" | "buyDate" | "addedAt">;
+/** Os 5% são uma suposição: cadastrada de 2027 em diante e sem a data da aplicação. A tela precisa dizer isso e pedir a data. */
+export const assumesNewIssue = (h: TaxInfo) => ir5Alcanca(h.kind) && !h.buyDate && !!h.addedAt && h.addedAt >= IR5_INICIO;
 /** Isento de IR para pessoa física (já considera a Lei 15.588/2026). */
 export const taxFree = (h: Holding) => fixedTaxRate(h) === 0;
 
@@ -242,7 +250,7 @@ export function rowsToHoldings(rows: unknown[][], sheetName = ""): Holding[] {
   const hi = rows.findIndex(isHeaderRow);
   if (hi < 0) return tickerRows(rows);
   const head = rows[hi].map((c) => (typeof c === "string" ? headKey(c) : ""));
-  // Extrato de negociação ou movimentação (cada linha é uma operação, não uma posição): lido por tradesToHoldings
+  // Extrato de negociação ou movimentação (cada linha é uma operação, não uma posição): lido por readTrades
   if (head.includes("tipo de movimentacao") || head.includes("entrada saida")) return [];
   const map: Partial<Record<Col, number>> = {};
   head.forEach((h, i) => {
@@ -506,7 +514,7 @@ const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", curren
 export type TesouroLite = { name: string; indexer: "Selic" | "Prefixado" | "IPCA+" | "IGP-M+"; maturity: string; buyRate: number; semiannualCoupons: boolean };
 
 /** Rendimento líquido anual equivalente de uma posição de renda fixa num horizonte (dias). */
-export function netAnnual(h: Pick<Holding, "indexer" | "rate" | "kind" | "incentivada"> & { buyDate?: string | null }, days: number, cdi: number, ipca: number) {
+export function netAnnual(h: Pick<Holding, "indexer" | "rate"> & TaxInfo, days: number, cdi: number, ipca: number) {
   const r = (h.rate ?? 0) / 100;
   let gross: number;
   if (h.kind === "poupanca") gross = cdi > 0.085 ? Math.pow(1.005, 12) - 1 : cdi * 0.7; // regra da poupança (Selic > 8,5%: 0,5% a.m. + TR; TR não incluída)
@@ -674,7 +682,7 @@ export function rfEstimate(h: Holding, cdi: number, ipca: number, today = new Da
   }
   const years = days / 365; // dias corridos em anos (aproximação de dias úteis)
   const gross = h.invested * Math.pow(1 + annual, years);
-  const rate = fixedTaxRate(h, today) ?? irRate(days);
+  const rate = fixedTaxRate(h) ?? irRate(days);
   const ir = Math.max(0, gross - h.invested) * rate;
   const net = gross - ir;
   return { days, gross, ir, irRate: rate, net, ret: (net / h.invested - 1) * 100, toMaturity: h.maturity ? daysUntil(h.maturity, today) : null };
@@ -703,16 +711,19 @@ export function missingInfo(h: Holding): string[] {
 /** Mesma posição = mesmo tipo, nome, instituição e vencimento. */
 export const holdingKey = (h: Holding) => [h.kind, strip(h.name), strip(h.broker ?? ""), h.maturity ?? ""].join("|");
 
+/** Marca o dia (em Brasília) em que as posições entraram na carteira. */
+export const registerHoldings = (list: Holding[], today = new Date()): Holding[] => list.map((h) => ({ ...h, addedAt: isoToday(today) }));
+
 /**
  * Junta posições importadas com as que já existem: atualiza quantidade e valor das repetidas
- * (mantendo o que a pessoa completou à mão, como taxa e preço médio) e acrescenta as novas.
+ * (mantendo o que a pessoa completou à mão, como taxa e preço médio, e o dia do cadastro) e acrescenta as novas.
  */
-export function mergeHoldings(cur: Holding[], incoming: Holding[]) {
+export function mergeHoldings(cur: Holding[], incoming: Holding[], today = new Date()) {
   const out = [...cur];
   let added = 0, updated = 0;
   for (const h of incoming) {
     const i = out.findIndex((x) => holdingKey(x) === holdingKey(h));
-    if (i < 0) { out.push(h); added++; continue; }
+    if (i < 0) { out.push(...registerHoldings([h], today)); added++; continue; }
     const old = out[i];
     const pick = <K extends keyof Holding>(k: K) => (h[k] != null && h[k] !== "" ? h[k] : old[k]);
     out[i] = { ...old, qty: pick("qty"), value: pick("value"), indexer: pick("indexer"), rate: pick("rate"), issuer: pick("issuer"),
@@ -720,6 +731,26 @@ export function mergeHoldings(cur: Holding[], incoming: Holding[]) {
     updated++;
   }
   return { list: out, added, updated };
+}
+
+/**
+ * Junta a carteira com o que veio de um extrato de operações, que só sabe o total de cada código, somando as corretoras.
+ * O código basta para achar o ativo: a corretora varia entre operações e o tipo pode ter sido corrigido depois.
+ * Preço médio calculado pelas compras substitui o anterior. Fica como está (`kept`) o ativo já separado por corretora e
+ * aquele em que o extrato está incompleto.
+ */
+export function mergeTrades(cur: Holding[], read: Pick<TradesRead, "list" | "incomplete">, today = new Date()) {
+  const out = [...cur], kept: string[] = [];
+  let added = 0, updated = 0;
+  for (const h of read.list) {
+    const same = out.flatMap((x, i) => (isRV(x.kind) && strip(x.name) === strip(h.name) ? [i] : []));
+    if (!same.length) { out.push(...registerHoldings([h], today)); added++; continue; }
+    if (same.length > 1 || read.incomplete.includes(h.name)) { kept.push(h.name); continue; }
+    const old = out[same[0]];
+    out[same[0]] = { ...old, qty: h.qty, avgPrice: h.avgPrice ?? old.avgPrice, broker: old.broker ?? h.broker };
+    updated++;
+  }
+  return { list: out, added, updated, kept };
 }
 
 /** Resumo por tipo para a mensagem de importação: "2 ações, 1 FII, 2 Tesouro Direto". */
@@ -736,26 +767,34 @@ export function kindSummary(list: Holding[]) {
 const QTY_MOVE = /transfer|liquida|desdobr|bonifica|grupament|fracao em ativos|leilao de fracao|incorpora|^compra|^venda|resgate|conversao|cisao/;
 const CASH_MOVE = /rendimento|dividendo|juros|amortiza|subscri|cessao|direito|restitui|premio|reembolso/;
 
-/**
- * Extrato de Negociação (Compra/Venda com preço) ou de Movimentação (Crédito/Débito) da B3:
- * soma as quantidades por código e calcula o preço médio pelas compras (custo médio ponderado,
- * que cai na proporção das vendas). Devolve só o que continua em carteira.
- */
-export function tradesToHoldings(rows: unknown[][]): Holding[] {
+/** Carteira montada pelas operações, com o que a pessoa precisa conferir. */
+export type TradesRead = {
+  list: Holding[];
+  ops: number; // operações lidas (0: o arquivo não é um extrato de operações)
+  closed: string[]; // códigos em que as saídas zeram as entradas do extrato
+  incomplete: string[]; // códigos com saída maior que a quantidade conhecida (extrato não cobre o histórico inteiro)
+  undated: boolean; // alguma operação sem data legível: a ordem do arquivo foi mantida
+};
+
+type Op = { tk: string; date: string | null; buy: boolean; q: number; price: number | null; free: boolean; broker: string | null };
+
+/** Operações de uma aba ou tabela, no formato de Negociação (Compra/Venda com preço) ou de Movimentação (Crédito/Débito). */
+function tradeOps(rows: unknown[][]): { format: "negociacao" | "movimentacao"; ops: Op[] } | null {
   const keyOf = (c: unknown) => (typeof c === "string" ? headKey(c) : "");
   const hi = rows.findIndex((r) => {
     const k = r.map(keyOf);
     return (k.includes("tipo de movimentacao") || k.includes("entrada saida")) && k.some((x) => /codigo de negociacao|produto/.test(x));
   });
-  if (hi < 0) return [];
+  if (hi < 0) return null;
   const head = rows[hi].map(keyOf);
   const col = (re: RegExp) => head.findIndex((h) => re.test(h));
   const c = {
     dir: col(/^entrada saida$/), type: col(/^(tipo de movimentacao|movimentacao)$/), code: col(/^codigo de negociacao$/), product: col(/^produto$/),
     qty: col(/^quantidade$/), price: col(/^(preco|preco unitario)$/), value: col(/^(valor|valor da operacao)$/), broker: col(/^instituicao$/),
+    date: col(/^data( (do|da|de) (negocio|negociacao|pregao|movimentacao|operacao))?$/),
   };
-  if (c.qty < 0 || (c.code < 0 && c.product < 0)) return [];
-  const pos = new Map<string, { qty: number; cost: number; broker: string | null }>();
+  if (c.qty < 0 || (c.code < 0 && c.product < 0)) return null;
+  const ops: Op[] = [];
   for (const r of rows.slice(hi + 1)) {
     const txt = (i: number) => (i >= 0 && r[i] != null ? String(r[i]).trim() : "");
     const raw = (txt(c.code) || txt(c.product)).toUpperCase();
@@ -769,23 +808,61 @@ export function tradesToHoldings(rows: unknown[][]): Holding[] {
     const buy = c.dir >= 0 ? /credito|entrada/.test(dir) : /compra|^c$/.test(type);
     const sell = c.dir >= 0 ? /debito|saida/.test(dir) : /venda|^v$/.test(type);
     if (!buy && !sell) continue;
-    const p = pos.get(tk) ?? { qty: 0, cost: 0, broker: txt(c.broker) || null };
+    const price = brNum(r[c.price]) ?? (() => { const v = brNum(r[c.value]); return v != null ? v / q : null; })();
+    ops.push({ tk, date: toIsoDate(r[c.date]), buy, q, price, free: /desdobr|bonifica|fracao/.test(type), broker: txt(c.broker) || null });
+  }
+  return { format: c.dir >= 0 ? "movimentacao" : "negociacao", ops };
+}
+
+/**
+ * Extratos de Negociação ou de Movimentação da B3: soma as quantidades por código e calcula o preço médio pelas
+ * compras (custo médio ponderado, que cai na proporção das vendas). Devolve só o que continua em carteira.
+ *
+ * As operações são somadas pela data, seja qual for a ordem do arquivo; no mesmo dia, entradas antes de saídas.
+ */
+export function readTrades(...sheets: unknown[][][]): TradesRead {
+  const reads = sheets.flatMap((rows) => tradeOps(rows) ?? []);
+  // As mesmas compras aparecem nos dois formatos: se vierem juntos, vale o de negociação, que traz os preços
+  const format = reads.some((r) => r.format === "negociacao" && r.ops.length) ? "negociacao" : "movimentacao";
+  const ops = reads.filter((r) => r.format === format).flatMap((r) => r.ops);
+  // Sem todas as datas não dá para ordenar: fica a ordem do arquivo, e quem importa é avisado
+  const undated = ops.some((o) => !o.date);
+  if (!undated) ops.sort((a, b) => a.date!.localeCompare(b.date!) || Number(b.buy) - Number(a.buy));
+
+  const pos = new Map<string, { qty: number; cost: number; noCost: boolean; broker: string | null }>();
+  const incomplete = new Set<string>();
+  for (const { tk, buy, q, price, free, broker } of ops) {
+    const p = pos.get(tk) ?? { qty: 0, cost: 0, noCost: false, broker };
+    if (p.broker !== broker) p.broker = null; // operações em mais de uma corretora
     if (buy) {
-      const price = brNum(r[c.price]) ?? (() => { const v = brNum(r[c.value]); return v != null ? v / q : null; })();
-      // Bonificação e desdobramento entram sem custo (o preço médio cai)
-      p.cost += /desdobr|bonifica|fracao/.test(type) ? 0 : (price ?? 0) * q;
+      // Bonificação e desdobramento entram sem custo (o preço médio cai). Outra entrada sem preço, como a transferência
+      // entre corretoras, deixa o preço médio desconhecido: contar como custo zero mostraria um valor errado.
+      if (!free) { p.cost += (price ?? 0) * q; if (!price) p.noCost = true; }
       p.qty += q;
     } else {
+      if (q > p.qty + 1e-9) incomplete.add(tk); // saiu mais do que entrou: há compras de antes do período do extrato
       const avg = p.qty > 0 ? p.cost / p.qty : 0;
       p.qty -= q; p.cost -= avg * q;
-      if (p.qty <= 1e-9) { p.qty = 0; p.cost = 0; }
+      if (p.qty <= 1e-9) { p.qty = 0; p.cost = 0; p.noCost = false; }
     }
     pos.set(tk, p);
   }
-  return [...pos.entries()].filter(([, p]) => p.qty > 0).map(([tk, p]) => ({
+  const list = [...pos.entries()].filter(([, p]) => p.qty > 0).map(([tk, p]): Holding => ({
     id: uid(), kind: guessKind(tk) ?? "acao", name: tk, qty: Math.round(p.qty * 1e6) / 1e6, value: null,
-    avgPrice: p.cost > 0 ? Math.round((p.cost / p.qty) * 100) / 100 : null, issuer: null, indexer: null, rate: null, maturity: null, broker: p.broker, buyDate: null, invested: null,
+    avgPrice: p.cost > 0 && !p.noCost ? Math.round((p.cost / p.qty) * 100) / 100 : null, issuer: null, indexer: null, rate: null, maturity: null, broker: p.broker, buyDate: null, invested: null,
   }));
+  const closed = [...pos].filter(([tk, p]) => p.qty <= 0 && !incomplete.has(tk)).map(([tk]) => tk);
+  return { list, ops: ops.length, closed, incomplete: [...incomplete], undated };
+}
+
+/** Aviso para a mensagem de importação; vazio quando não há o que conferir. */
+export function tradesNotice({ closed, incomplete, undated }: Pick<TradesRead, "closed" | "incomplete" | "undated">, wallet: Holding[] = []) {
+  const stillListed = closed.filter((tk) => wallet.some((h) => isRV(h.kind) && h.name.toUpperCase() === tk));
+  return [
+    stillListed.length && `Pelo extrato, ${stillListed.join(", ")} foi todo vendido, mas continua na sua lista: remova se você não tinha compras de antes do período.`,
+    incomplete.length && `Em ${incomplete.join(", ")}, as saídas passam das entradas do extrato: devem faltar compras antigas, então a posição pode estar incompleta. O extrato de Posição traz a quantidade certa.`,
+    undated && "Há operações sem data legível, então a ordem das compras e vendas não pôde ser conferida. Confira as quantidades.",
+  ].filter(Boolean).join(" ");
 }
 
 /**

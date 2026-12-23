@@ -2,15 +2,17 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { runAgent, type AgentEvent } from "@/lib/agent/run";
 import { GroqError, hasGroq } from "@/lib/agent/groq";
+import { MAX_CHARS, chatWindow } from "@/lib/chat-window";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
+// O teto por mensagem é só contra abuso: respostas antigas passam de MAX_CHARS, e chatWindow as encurta antes da IA
 const Body = z.object({
   messages: z
-    .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().min(1).max(8000) }))
+    .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().min(1).max(200_000) }))
     .min(1)
     .max(40),
 });
@@ -30,9 +32,13 @@ export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Requisição inválida." }, { status: 400 });
 
-  const history = parsed.data.messages;
-  if (history[0].role !== "user" || history.at(-1)!.role !== "user") {
-    return Response.json({ error: "A conversa deve começar e terminar com uma mensagem do usuário." }, { status: 400 });
+  const history = chatWindow(parsed.data.messages);
+  if (history.at(-1)?.role !== "user") {
+    return Response.json({ error: "A conversa deve terminar com uma pergunta." }, { status: 400 });
+  }
+
+  if (history.at(-1)!.content.length > MAX_CHARS) {
+    return Response.json({ error: `Sua pergunta passou de ${MAX_CHARS.toLocaleString("pt-BR")} caracteres. Encurte o texto e envie de novo.` }, { status: 400 });
   }
 
   const encoder = new TextEncoder();

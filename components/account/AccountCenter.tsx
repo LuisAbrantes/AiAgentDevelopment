@@ -11,6 +11,8 @@ import { PROFILES } from "@/lib/portfolio";
 import { fmtBRL } from "@/lib/format";
 import { Avatar, avatarOf } from "./Avatar";
 import { useProviders } from "@/lib/supabase/providers";
+import { browserStorage, clearAfterDeletion, clearAfterSignOut, prepareSignOut } from "@/lib/browser-data";
+import { GESTAO_KEY } from "@/lib/gestao-store";
 
 type Mode = "pessoal" | "familia" | "empresa";
 type Profile = {
@@ -148,7 +150,7 @@ export function AccountCenter() {
           <div className="acc-meter-bar"><span style={{ width: `${done}%` }} /></div>
         </div>
         <Link href="/gestao" className="btn btn-primary acc-cta">Abrir modo de gestão</Link>
-        <SignOut supabase={supabase} />
+        <SignOut supabase={supabase} userId={user.id} />
       </aside>
 
       <div className="acc-main">
@@ -177,12 +179,43 @@ function Status({ msg }: { msg: Msg }) {
   return <p role="status" aria-live="polite" className={`auth-msg ${msg ? (msg.ok ? "up" : "down") : "sr-only"}`}>{msg?.text ?? ""}</p>;
 }
 
-function SignOut({ supabase }: { supabase: SupabaseClient }) {
-  const router = useRouter();
+/** Encerra a sessão. Sem conexão, o encerramento geral falha e mantém a pessoa logada; o local sempre vale neste aparelho. */
+async function endSession(supabase: SupabaseClient) {
+  const { error } = await supabase.auth.signOut();
+  if (error) await supabase.auth.signOut({ scope: "local" });
+}
+
+function SignOut({ supabase, userId }: { supabase: SupabaseClient; userId: string }) {
+  const [ask, setAsk] = useState<Awaited<ReturnType<typeof prepareSignOut>> | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function leave(choice: "manter" | "apagar") {
+    setBusy(true);
+    await endSession(supabase);
+    clearAfterSignOut(browserStorage, choice);
+    location.replace("/"); // recarrega a página: o chat aberto guarda a conversa na memória
+  }
+  async function start() {
+    setBusy(true);
+    const p = await prepareSignOut(browserStorage, supabase, userId);
+    if (!p.unsent && !p.onlyHere) return leave("manter");
+    setAsk(p);
+    setBusy(false);
+  }
+
+  if (!ask) return <button type="button" className="btn btn-ghost acc-cta" onClick={start} disabled={busy}>{busy ? "Saindo..." : "Sair"}</button>;
   return (
-    <button type="button" className="btn btn-ghost acc-cta" onClick={async () => { await supabase.auth.signOut(); router.replace("/"); router.refresh(); }}>
-      Sair
-    </button>
+    <div role="group" aria-label="Sair da conta" style={{ display: "grid", gap: 8, width: "100%" }}>
+      {ask.unsent && <p className="notice" role="alert">Há números da Gestão que não foram para a sua conta. Se você sair agora, eles se perdem. <Link href="/gestao">Abrir a Gestão</Link></p>}
+      {ask.onlyHere && <p className="dim">A sua carteira e as conversas com o FinAgent só existem neste navegador, não na sua conta. Em um computador compartilhado, apague.</p>}
+      {ask.onlyHere ? (
+        <>
+          <button type="button" className="btn btn-primary acc-cta" onClick={() => leave("manter")} disabled={busy} autoFocus>Sair e manter</button>
+          <button type="button" className="btn btn-ghost acc-cta" onClick={() => leave("apagar")} disabled={busy}>Sair e apagar</button>
+        </>
+      ) : <button type="button" className="btn btn-primary acc-cta" onClick={() => leave("manter")} disabled={busy} autoFocus>Sair mesmo assim</button>}
+      <button type="button" className="btn btn-ghost acc-cta" onClick={() => setAsk(null)} disabled={busy}>Cancelar</button>
+    </div>
   );
 }
 
@@ -551,7 +584,6 @@ function Toggle({ label, hint, checked, onChange }: { label: string; hint: strin
 /* ---------------- Privacidade e dados ---------------- */
 
 function PrivacyTab({ supabase, user, profile }: { supabase: SupabaseClient; user: User; profile: Profile | null }) {
-  const router = useRouter();
   const [msg, setMsg] = useState<Msg>(null);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState("");
@@ -583,7 +615,7 @@ function PrivacyTab({ supabase, user, profile }: { supabase: SupabaseClient; use
   async function wipe(what: "inv" | "ws") {
     setBusy(true);
     const { error } = what === "inv" ? await deleteProfile(supabase, user.id) : await supabase.from("workspaces").delete().eq("owner_id", user.id);
-    if (what === "ws") { try { Object.keys(localStorage).filter((k) => k.startsWith("mx-gestao")).forEach((k) => localStorage.removeItem(k)); } catch {} }
+    if (what === "ws" && !error) browserStorage.removeItem(GESTAO_KEY);
     setBusy(false);
     setMsg(error ? { ok: false, text: "Não foi possível apagar agora." } : { ok: true, text: what === "inv" ? "Perfil de investidor apagado." : "Espaços de gestão apagados." });
   }
@@ -591,7 +623,12 @@ function PrivacyTab({ supabase, user, profile }: { supabase: SupabaseClient; use
   async function removeAccount() {
     setBusy(true);
     const res = await fetch("/api/conta/excluir", { method: "POST" }).catch(() => null);
-    if (res?.ok) { await supabase.auth.signOut(); router.replace("/?conta=excluida"); return; }
+    if (res?.ok) {
+      await endSession(supabase);
+      clearAfterDeletion(browserStorage);
+      location.replace("/?conta=excluida"); // recarrega a página: o chat aberto guarda a conversa na memória
+      return;
+    }
     setBusy(false);
     const data = await res?.json().catch(() => null);
     setMsg({ ok: false, text: data?.error ?? "Não foi possível excluir agora. Tente novamente." });
@@ -624,7 +661,7 @@ function PrivacyTab({ supabase, user, profile }: { supabase: SupabaseClient; use
       <Status msg={msg} />
       <details className="acc-danger acc-block">
         <summary>Excluir minha conta</summary>
-        <p className="dim">Apaga a conta, a foto, o perfil, os estudos e os espaços de gestão de forma definitiva (LGPD, art. 18, VI). Não dá para desfazer.</p>
+        <p className="dim">Apaga a conta, a foto, o perfil, os estudos e os espaços de gestão de forma definitiva (LGPD, art. 18, VI). Também apaga deste navegador a carteira, as conversas com o FinAgent e o progresso dos estudos. Não dá para desfazer.</p>
         <div className="field"><label htmlFor="acc-del-confirm">Para confirmar, digite <strong>EXCLUIR</strong></label>
           <input id="acc-del-confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" /></div>
         <button type="button" className="btn acc-del" onClick={removeAccount} disabled={busy || confirm.trim().toUpperCase() !== "EXCLUIR"}>Excluir definitivamente</button>

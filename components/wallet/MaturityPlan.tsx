@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BROKERS, curveRead, daysUntil, fmtDate, kindLabel, netAnnual, rateLabel, reinvestOptions, type Holding, type TesouroLite } from "@/lib/wallet";
+import { BROKERS, assumesNewIssue, curveRead, daysUntil, fmtDate, kindLabel, netAnnual, rateLabel, reinvestOptions, type Holding, type TesouroLite } from "@/lib/wallet";
 
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const pct = (v: number) => (Number.isFinite(v) ? `${(v * 100).toFixed(2).replace(".", ",")}%` : "—");
@@ -118,6 +118,7 @@ function NearCard({ h, tesouro, tesouroAsOf, cdi, ipca, brokers }: {
 
       <div className="mp-facts">
         {Number.isFinite(cur) && <p>Hoje seu título rende cerca de <b>{pct(cur)}</b> ao ano líquido{best ? <>; a melhor opção acima rende <b>{pct(best.net)}</b> ({best.net >= cur ? "+" : ""}{((best.net - cur) * 100).toFixed(2).replace(".", ",")} p.p.)</> : null}.</p>}
+        {assumesNewIssue(h) && <p>Sem a data da aplicação, supomos um título emitido de 2027 em diante, que paga 5% de IR. Se o seu é de até 31/12/2026, ele é isento: informe a data em “Detalhes” na tabela de ativos.</p>}
         {!h.rate && <p className="dim">Informe a taxa do título na tabela de ativos para comparar com precisão.</p>}
         {read && <p>{read.text}</p>}
       </div>

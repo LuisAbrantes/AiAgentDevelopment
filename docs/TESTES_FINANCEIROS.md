@@ -39,3 +39,11 @@ Resultado em 18/12/2026: **59 testes, 59 aprovados, 0 reprovados**.
 - `b3-ticker.test.ts`: código da B3 com dígito na raiz (B3SA3, BDRs, ETFs); formatos recusados; sufixo de balcão; símbolo do Yahoo.
 - `safe-redirect.test.ts`: destino depois do login sempre dentro do site (barra invertida, TAB, quebra de linha e `//`).
 - `migrations.test.ts`: tabelas esperadas existem, toda tabela pública tem RLS, e `/api/health` e `scripts/migrate.mjs` conferem todas. Não é teste financeiro; fica aqui por ser o único registro dos testes.
+
+## Ciclo de 23/12/2026 (correções de chat, Gestão, carteira e dados no navegador)
+
+- `wallet-ir5.test.ts`: LCI, LCA, CRI e CRA sem data da aplicação em 31/12/2026 e 01/01/2027; a data informada decide; CDB, poupança e debêntures não mudam; reimportar mantém o dia do cadastro; reinvestir em 2027 continua com 5%.
+- `b3-trades.test.ts`: extrato de negociação e de movimentação dá a mesma carteira em qualquer ordem de linhas; venda total; compra e venda no mesmo dia; venda sem compra anterior; linha sem data; datas do Excel; desdobramento e bonificação; transferência entre corretoras.
+- `chat-route.test.ts`: rota do chat com um provedor de IA falso, da 1ª à 60ª pergunta; resposta antiga longa encurtada; pergunta grande demais recusada com o motivo. Não é teste financeiro.
+- `gestao-store.test.ts`: junção dos dados da Gestão entre navegador e conta, com banco e navegador em memória (`tests/fakes.ts`): envio depois do login, escolha entre versões, falha do banco, espaço apagado em outro lugar, edição durante o envio e separação entre contas. Não é teste financeiro.
+- `browser-data.test.ts`: o que sai do navegador ao sair ou excluir a conta, envio do que faltava antes de sair, e falha se surgir uma chave `mx-*` sem classificação. Não é teste financeiro.

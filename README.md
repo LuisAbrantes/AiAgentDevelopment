@@ -134,7 +134,7 @@ Brevo...) e use `unsubscribeUrl()` e `listUnsubscribeHeaders()`, já prontas em 
   hospedadas no próprio site (pacotes `@fontsource`).
 - Armazenamento local (chaves `mx-*`): preferências (`mx-cookie-ok`, `mx-motion`, `mx-tools-mode`), conversa com o
   FinAgent (`mx-finagent-v1`), progresso das aulas (`mx-learn-v1`), carteira importada (`mx-wallet-v1`) e dados da
-  gestão (`mx-gestao-v1`).
+  gestão (`mx-gestao-v1`). A lista completa e o que é apagado ao sair ou excluir a conta estão em `lib/browser-data.ts`.
 - Newsletter com consentimento explícito (caixa desmarcada), registro da data e da versão da política, e
   cancelamento em `/newsletter/cancelar`.
 - Botão na faixa de cotações pausa animações e atualização automática (WCAG 2.2.2); atalho "Pular para o conteúdo";

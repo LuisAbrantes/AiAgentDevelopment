@@ -16,8 +16,9 @@ Fontes externas ──► lib/ (busca, valida, calcula) ──► app/ (páginas
   por um intervalo (`revalidate`); o navegador busca atualizações ao vivo em `/api/mercado/ao-vivo`.
 - **Regra central:** nenhuma função inventa número. Toda leitura externa devolve `Result<T>`
   (`{ ok: true, data, source, fetchedAt }` ou `{ ok: false, error, source }`, definido em `lib/market.ts`).
-- **Login é opcional.** Todas as páginas são públicas. Quem entra ganha perfil salvo, carteira e áreas de
-  trabalho no Supabase; sem login, os dados ficam no `localStorage` do navegador.
+- **Login é opcional.** Todas as páginas são públicas. Quem entra ganha perfil salvo e os espaços da `/gestao` no
+  Supabase; sem login, eles ficam no `localStorage`. A junção entre os dois e o que conta como "salvo" ficam em
+  `lib/gestao-store.ts`. A carteira importada e as conversas com o FinAgent ficam só no navegador, com ou sem login.
 
 ## Páginas
 
@@ -73,19 +74,19 @@ Limite por IP via `lib/rate-limit.ts` em quase todas; as exceções estão marca
 | Fundamentos | `fundamentals.ts`, `fundamentals-score.ts`, `asset-dossier.ts` | Indicadores por empresa, nota de ações e FIIs, ficha do ativo | Fundamentus, B3 |
 | Renda fixa | `fixed-income-catalog.ts`, `anbima.ts`, `coupon-bonds.ts`, `ir-isentos.ts` | Catálogo de produtos, debêntures, fluxo de títulos com cupom, regra dos isentos | ANBIMA |
 | Matemática financeira | `finance.ts`, `tools.ts`, `installments.ts`, `calendar.ts` | IR, IOF, juros compostos, comparação de renda fixa, amortização, Monte Carlo, dias úteis | nada (funções puras) |
-| Carteira e perfil | `wallet.ts` (830 linhas), `pdf-tables.ts`, `portfolio.ts`, `investorProfile.ts`, `pocket.ts` | Importação de extratos, perfil do investidor, diagnóstico da `/gestao` | Supabase (`investorProfile.ts`) |
-| Agente | `agent/run.ts`, `agent/groq.ts`, `agent/tools.ts`, `agent/system-prompt.ts` | FinAgent | Groq, Anthropic |
+| Carteira e perfil | `wallet.ts` (873 linhas), `pdf-tables.ts`, `portfolio.ts`, `investorProfile.ts`, `pocket.ts`, `gestao-store.ts` | Importação de extratos, perfil do investidor, diagnóstico da `/gestao` e a junção dos espaços entre navegador e conta | Supabase (`investorProfile.ts`, `gestao-store.ts`) |
+| Agente | `agent/run.ts`, `agent/groq.ts`, `agent/tools.ts`, `agent/system-prompt.ts`, `chat-window.ts` | FinAgent; `chat-window.ts` define o trecho da conversa que segue para a IA, no navegador e no servidor | Groq, Anthropic |
 | Newsletter | `newsletter.ts`, `subscribers.ts`, `unsubscribe.ts` | Edição diária, lista de inscritos, tokens de cancelamento | Groq ou Anthropic, Supabase |
-| Infraestrutura | `supabase/*`, `snapshots.ts`, `rate-limit.ts`, `site-url.ts`, `format.ts`, `money.ts` | Clientes do Supabase, cópia de segurança das fontes, limite por IP, formatação | Supabase |
+| Infraestrutura | `supabase/*`, `snapshots.ts`, `rate-limit.ts`, `site-url.ts`, `format.ts`, `money.ts`, `browser-data.ts` | Clientes do Supabase, cópia de segurança das fontes, limite por IP, formatação, o que fica no navegador e o que sai dele ao sair ou excluir a conta | Supabase |
 
 A lista de séries, endpoints e periodicidade de cada fonte está em `docs/FONTES_DE_DADOS.md`.
 
 ## Como o FinAgent responde
 
-1. `components/Chat.tsx` envia as últimas 20 mensagens para `POST /api/chat`. O mesmo componente serve a página
-   `/agente` e o botão flutuante (`ChatWidget`) presente em todas as páginas.
+1. `components/Chat.tsx` envia até 20 mensagens para `POST /api/chat`, começando sempre por uma da pessoa e com as
+   respostas antigas longas encurtadas (`lib/chat-window.ts`). O mesmo componente serve a página `/agente` e o botão flutuante (`ChatWidget`) presente em todas as páginas.
 2. `app/api/chat/route.ts` responde 503 se não houver `GROQ_API_KEY` nem `ANTHROPIC_API_KEY`, aplica o limite por
-   IP, valida o corpo com zod e abre um fluxo de eventos `text`, `tool`, `done` e `error`.
+   IP, valida o corpo com zod, aplica a mesma regra de `lib/chat-window.ts` e abre um fluxo de eventos `text`, `tool`, `done` e `error`.
 3. `runAgent` (`lib/agent/run.ts`) escolhe o provedor: **Groq sempre que `GROQ_API_KEY` existir**; a Anthropic
    (modelo `claude-opus-5-5`) só entra quando não há chave do Groq.
    - Groq: chamada HTTP direta, lista de modelos preferidos com troca automática em erro 429 ou 5xx, histórico
@@ -102,11 +103,11 @@ A lista de séries, endpoints e periodicidade de cada fonte está em `docs/FONTE
 |---|---|---|---|
 | `profiles` | migrações 001 e 003 | gatilho `handle_new_user`, `/auth/callback`, `AccountCenter` | `AccountCenter`, `Gestao` |
 | `investor_profiles` | 002 | `lib/investorProfile.ts` | `PortfolioBuilder`, `WalletStudio`, `AccountCenter` |
-| `workspaces` | 003 | `components/gestao/Gestao.tsx` | `Gestao`, `AccountCenter` |
+| `workspaces` | 003 | `lib/gestao-store.ts` | `Gestao`, `AccountCenter` |
 | `newsletter_subscribers` | 001 | `lib/subscribers.ts`, com a chave `service_role` | ninguém ainda |
 | `market_snapshots` | 005 | `lib/snapshots.ts` | os módulos de dados, quando a fonte cai |
 | bucket `avatars` | 004 | `AccountCenter`, `/api/conta/excluir` | público |
-| `localStorage` | navegador | carteira e dados da `/gestao` de quem não entrou, preferências | o próprio navegador |
+| `localStorage` | navegador | `lib/gestao-store.ts`, `WalletStudio`, `Chat`, `useLearned` e outros; cada chave está classificada em `lib/browser-data.ts` | os mesmos que gravam |
 
 - **Migrações:** `scripts/migrate.mjs` roda antes de todo build e executa todos os arquivos `.sql` em ordem. Não há
   tabela de controle; a segurança vem de os arquivos serem idempotentes. Uma migração que falha só gera aviso no
@@ -136,8 +137,8 @@ A lista de séries, endpoints e periodicidade de cada fonte está em `docs/FONTE
 2. **Módulos grandes demais.** `lib/market.ts` cobre cinco provedores e `lib/wallet.ts` mistura leitura de
    arquivos, catálogo de corretoras e análise. `app/globals.css` é um arquivo único de 2.565 linhas. Quatro
    componentes passam de 540 linhas (`Gestao`, `AccountCenter`, `WalletStudio`, `PortfolioBuilder`).
-3. **Acesso ao Supabase espalhado.** `Gestao` e `AccountCenter` consultam as tabelas direto do componente; só
-   `investor_profiles` tem uma camada em `lib/`.
+3. **Acesso ao Supabase espalhado.** `AccountCenter` consulta as tabelas direto do componente, e `Gestao` lê
+   `profiles`; só `investor_profiles` e os espaços da `/gestao` têm uma camada em `lib/`.
 4. **Limite por IP em memória.** `lib/rate-limit.ts` usa um `Map` por instância. Na Vercel cada instância tem o
    seu, então o limite do chat (que custa dinheiro) não se sustenta sob carga.
 5. **`/newsletter` pode gerar a edição durante uma visita.** A página é dinâmica; se o agendamento não rodou, o
@@ -149,7 +150,8 @@ A lista de séries, endpoints e periodicidade de cada fonte está em `docs/FONTE
    `market_snapshots`.
 8. **Código sem uso:** `components/MacroTiles.tsx`; em `lib/finance.ts`, `presentValue`, `ipcaPlusNominal`,
    `dailyRate` e `monthlyToAnnual`; em `lib/ir-isentos.ts`, `ir5Equivalente`; a dependência `@fontsource/inter`.
-9. **Cobertura de testes só na matemática.** 21 dos 41 módulos de `lib/` não têm teste, entre eles o leitor de
-   extrato da B3 (`wallet.ts`, `pdf-tables.ts`), as ferramentas do agente e a newsletter. Não há testes de rota.
+9. **Cobertura de testes parcial.** Boa parte dos módulos de `lib/` não tem teste, entre eles a leitura de PDF
+   (`pdf-tables.ts`), as ferramentas do agente e a newsletter. De `wallet.ts`, têm teste o extrato de operações e a
+   alíquota dos isentos. Das rotas, só a do chat.
 10. **O mapa do site está escrito em três lugares:** `app/sitemap.ts`, os links do `Header` e o `SITE_CONTEXT` de
     `lib/agent/system-prompt.ts`. Página nova precisa entrar nos três.
